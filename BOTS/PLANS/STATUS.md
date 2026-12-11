@@ -1,5 +1,19 @@
 # CANSAT status
 
+## Repo packaged for a move to a new machine - 11 December 2026
+
+**Objective.** Make a plain `git clone` ready to work on a new development machine.
+
+**Verified delta.** Commit `bbbaeb0`, pushed to `origin/main` on the public `brentius/cansat-sync` repo:
+- Restored the deleted `.gitignore` and stopped ignoring `BOTS/`. The user chose to make the plans public.
+- Added `requirements.txt`, which pins ziglang 0.16.0, plus `setup.ps1`, `setup.sh` and `SETUP.md`.
+- Bundled the sol-loop and full-stop skills and the Claude memory seeds under `BOTS/AGENTS/`.
+- Committed the pending working tree: the wiki reorganisation, CS-AIR v2, the mechanical layout, the PDR sources and the KiCad restart.
+
+**Evidence.** A fresh clone from GitHub ran `setup.ps1` successfully. On that clone, `verify_flight.py` (run `20261211T220736Z-fc86903e`) passed every gate except python-flight-and-bridge: 369 passed, 5 failed. The 5 failures were Pi-writer and shell timing tests. Rerun alone, the 24 tests in that set passed, so the failures were load and timing flakes.
+
+**Next action.** On the new machine: clone, run setup, and install Tectonic. Check the old-laptop memories in `BOTS/AGENTS/claude-memory/` (KiCad path, shell quirks) and edit them to match the new machine.
+
 ## PDR section 4.1 Mechanical Design - 26 November 2026
 
 **Objective.** Write PDR 4.1 against the guidance ("structure, materials and how the can volume/mass constraints will be met. Include a sketch") and the reference rubric's top bands (mechanical description/sketch, 1 mark; materials identified and justified, 2 marks).
