@@ -30,6 +30,13 @@ static uint8_t epoch,reset_cause=BOARD_RESET_POWER,baro_cycle;
 static uint8_t pi_rx[RXCAP],gnss_rx[RXCAP],pi_tx[BOARD_PI_TX_MAX],gnss_tx[512],radio_tx[255];
 static size_t pi_head,pi_count,gnss_head,gnss_count,pi_len,gnss_len,radio_len;
 static uint32_t radio_count,trig_period;
+/* CS-AIR v2 receive model: one bounded window, one queued frame. */
+static uint8_t radio_rx[255];
+static size_t radio_rx_len;
+static uint64_t radio_rx_until;
+static bool radio_rx_pending,radio_rx_ready;
+static int8_t radio_rx_rssi,radio_rx_snr;
+static uint32_t radio_rx_crc_err;
 static uint16_t trig_pulse;
 static board_temp_cfg_t temp_cfg;
 static board_radio_cfg_t radio_cfg;
@@ -69,6 +76,8 @@ void board_init(void)
     radio_count=0; baro_cycle=0; temp_cfg.period_us=0; last_kick=0;
     simstats.uart_enabled=false; simstats.trigger_low=true; simstats.buzzer=false;
     pi_until=gnss_until=radio_until=0;
+    radio_rx_pending=radio_rx_ready=false; radio_rx_len=0; radio_rx_until=0;
+    radio_rx_rssi=radio_rx_snr=-128; radio_rx_crc_err=0;
 }
 uint8_t board_reset_cause(void) { return reset_cause; }
 uint32_t board_tick(void) { return (uint32_t)now; }
@@ -225,9 +234,44 @@ bool board_radio_send(const uint8_t *p,size_t n)
     if(!inputs.radio || radio_pending || n>sizeof radio_tx) return false;
     cs_lora_config_t c={radio_cfg.sf,radio_cfg.cr,radio_cfg.preamble,(double)radio_cfg.bw_hz,radio_cfg.crc_on,radio_cfg.implicit_header,radio_cfg.ldro?1:0};
     double air=cs_lora_time_on_air(n,&c); if(!isfinite(air)) return false;
+    /* Half duplex: a send preempts any open RX window. */
+    radio_rx_pending=false;
     memcpy(radio_tx,p,n); radio_len=n; radio_until=now+(uint64_t)(air*1000000.0); radio_pending=true; return true;
 }
 uint32_t board_radio_tx_count(void) { return radio_count; }
+bool board_radio_listen(uint32_t timeout_us)
+{
+    if(!inputs.radio || !timeout_us || radio_pending || radio_rx_pending) return false;
+    radio_rx_pending=true; radio_rx_until=now+timeout_us; return true;
+}
+bool board_radio_receiving(void)
+{
+    if(radio_rx_pending && now>radio_rx_until) radio_rx_pending=false; /* window timeout */
+    return radio_rx_pending;
+}
+size_t board_radio_recv(uint8_t *buf,size_t max,int8_t *rssi_dbm,int8_t *snr_q2)
+{
+    size_t n;
+    if(!buf || !radio_rx_ready || max<radio_rx_len) return 0;
+    n=radio_rx_len;
+    if(n) memcpy(buf,radio_rx,n);
+    if(rssi_dbm) *rssi_dbm=radio_rx_rssi;
+    if(snr_q2) *snr_q2=radio_rx_snr;
+    radio_rx_ready=false;
+    return n;
+}
+uint32_t board_radio_rx_crc_errors(void) { return radio_rx_crc_err; }
+bool board_sitl_radio_receive(const uint8_t *p,size_t n,int8_t rssi_dbm,int8_t snr_q2,bool crc_error)
+{
+    if(!inputs.radio || radio_pending || !radio_rx_pending || now>radio_rx_until) return false;
+    if(crc_error) {
+        radio_rx_crc_err++; radio_rx_pending=false; return true;
+    }
+    if(!p || n>sizeof radio_rx) return false;
+    if(n) memcpy(radio_rx,p,n);
+    radio_rx_len=n; radio_rx_rssi=rssi_dbm; radio_rx_snr=snr_q2;
+    radio_rx_ready=true; radio_rx_pending=false; return true;
+}
 bool board_flash_ok(void) { return inputs.flash; }
 uint32_t board_flash_size(void) { return flash_size; }
 bool board_flash_busy(void) { return flash_pending && now<flash_until; }

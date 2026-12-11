@@ -60,12 +60,12 @@
           "hatch_smoothing_level": 0,
           "hatch_smoothing_value": 0.1,
           "hatch_thickness": 1.0,
-          "min_clearance": 0.15,
+          "min_clearance": 0.5,
           "min_island_area": 10.0,
-          "min_thickness": 0.15,
+          "min_thickness": 0.25,
           "pad_connection": 1,
           "remove_islands": 0,
-          "thermal_relief_gap": 0.15,
+          "thermal_relief_gap": 0.5,
           "thermal_relief_spoke_width": 0.5
         }
       },
@@ -240,7 +240,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "Candidate"
+      "sch_revision": ""
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -657,17 +657,17 @@
     "top_level_sheets": [
       {
         "filename": "cansat_main.kicad_sch",
-        "name": "cansat_main",
-        "uuid": "0bdf2993-f516-456d-832f-1fa067b08479"
+        "name": "Root",
+        "uuid": "18918ba5-bae3-4e3b-9ba6-1c5ac25e6e04"
       }
     ],
-    "used_designators": "U1-7,#PWR1",
+    "used_designators": "U1-7,#PWR1-13,C1-14,R1-2,Y1,FB1",
     "variants": []
   },
   "sheets": [
     [
-      "0bdf2993-f516-456d-832f-1fa067b08479",
-      "cansat_main"
+      "18918ba5-bae3-4e3b-9ba6-1c5ac25e6e04",
+      "Root"
     ]
   ],
   "text_variables": {},

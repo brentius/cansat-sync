@@ -92,9 +92,26 @@ static int tcxo_code(uint16_t mv)
     for(i=0;i<8;i++) if(volts[i]==mv) return (int)i;
     return -1;
 }
+/* TXEN and RXEN must never be asserted together (connection guide section 8).
+ * Both paths go through these helpers, and every stop path deasserts both. */
+static void radio_tx_path(drv_radio_t *d,bool on)
+{
+    if(on && d->io.rxen) d->io.rxen(d->io.ctx,false);
+    d->io.txen(d->io.ctx,on);
+}
+static void radio_rx_path(drv_radio_t *d,bool on)
+{
+    if(on) d->io.txen(d->io.ctx,false);
+    if(d->io.rxen) d->io.rxen(d->io.ctx,on);
+}
+static void radio_rx_stop(drv_radio_t *d)
+{
+    radio_rx_path(d,false); d->receiving=false; d->rx_stage=0;
+}
 static void radio_fault(drv_radio_t *d,uint32_t now)
 {
     d->errors++; d->ok=false; d->transmitting=false; d->tx_stage=0;
+    radio_rx_stop(d); d->rx_ready=false;
     d->io.txen(d->io.ctx,false); d->io.reset(d->io.ctx,true);
     d->stage=0; d->deadline=now+100000u;
 }
@@ -106,7 +123,7 @@ static bool radio_xfer(drv_radio_t *d,uint8_t *tx,uint8_t *rx,size_t n,uint32_t 
 void drv_radio_init(drv_radio_t *d,drv_spi_t bus,drv_radio_io_t io,uint32_t now)
 {
     *d=(drv_radio_t){0}; d->bus=bus; d->io=io; d->deadline=now+1000u;
-    io.txen(io.ctx,false); io.reset(io.ctx,true);
+    io.txen(io.ctx,false); if(io.rxen) io.rxen(io.ctx,false); io.reset(io.ctx,true);
 }
 bool drv_radio_configure(drv_radio_t *d,const board_radio_cfg_t *cfg,uint32_t now)
 {
@@ -115,7 +132,9 @@ bool drv_radio_configure(drv_radio_t *d,const board_radio_cfg_t *cfg,uint32_t no
        (cfg->bw_hz!=125000 && cfg->bw_hz!=250000 && cfg->bw_hz!=500000) ||
        cfg->power_dbm< -9 || cfg->power_dbm>22 || (cfg->tcxo_mv && tcxo_code(cfg->tcxo_mv)<0)) return false;
     d->cfg=*cfg; d->configured=true; d->ok=false; d->stage=0; d->deadline=now+1000u;
-    d->io.txen(d->io.ctx,false); d->io.reset(d->io.ctx,true); return true;
+    radio_rx_stop(d); d->rx_ready=false;
+    d->io.txen(d->io.ctx,false); if(d->io.rxen) d->io.rxen(d->io.ctx,false);
+    d->io.reset(d->io.ctx,true); return true;
 }
 static size_t packet_params(const drv_radio_t *d,uint8_t *tx,uint8_t len)
 {
@@ -127,9 +146,93 @@ bool drv_radio_send(drv_radio_t *d,const uint8_t *p,size_t n,uint32_t now)
 {
     size_t i;
     if(!p || !n || n>255 || !d->ok || d->transmitting) return false;
+    /* A send always preempts an open RX window: the half-duplex module must not
+     * keep RXEN asserted while TXEN rises. An already received frame is kept. */
+    if(d->receiving) radio_rx_stop(d);
     for(i=0;i<n;i++) d->packet[i]=p[i];
     d->len=(uint8_t)n; d->offset=0; d->tx_stage=1; d->transmitting=true;
     d->deadline=now+5500000u; return true;
+}
+bool drv_radio_listen(drv_radio_t *d,uint32_t timeout_us,uint32_t now)
+{
+    if(!d || !d->ok || d->transmitting || d->receiving || !timeout_us || timeout_us>16000000u) return false;
+    d->receiving=true; d->rx_stage=1; d->rx_timeout_us=timeout_us;
+    d->deadline=now+timeout_us+500000u; return true;
+}
+size_t drv_radio_recv(drv_radio_t *d,uint8_t *out,size_t cap,int8_t *rssi_dbm,int8_t *snr_q2)
+{
+    size_t n;
+    if(!d || !out || !d->rx_ready || cap<d->rx_len) return 0;
+    n=d->rx_len;
+    for(size_t i=0;i<n;i++) out[i]=d->rx_packet[i];
+    if(rssi_dbm) *rssi_dbm=d->rx_rssi_dbm;
+    if(snr_q2) *snr_q2=d->rx_snr_q2;
+    d->rx_ready=false;
+    return n;
+}
+/* One staged SX1262 command per call, exactly like the TX path. */
+static void radio_rx_poll(drv_radio_t *d,uint32_t now)
+{
+    uint8_t tx[18]={0},rx[18]={0}; size_t n=0;
+    if(drv_due(now,d->deadline)) { radio_fault(d,now); return; }
+    if(d->io.busy(d->io.ctx)) return;
+    switch(d->rx_stage) {
+    case 1: tx[0]=0x02; tx[1]=0xff; tx[2]=0xff; n=3; d->rx_stage=2; break;
+    case 2: n=packet_params(d,tx,255); d->rx_stage=3; break;
+    case 3: {
+        /* SX1262 SetRx timeout is in 15.625 us steps, 24-bit. */
+        uint32_t steps=(uint32_t)(((uint64_t)d->rx_timeout_us*64u+999u)/1000u);
+        if(steps>0xfffffeu) steps=0xfffffeu;
+        if(!steps) steps=1u;
+        radio_rx_path(d,true);
+        tx[0]=0x82; tx[1]=(uint8_t)(steps>>16); tx[2]=(uint8_t)(steps>>8); tx[3]=(uint8_t)steps; n=4;
+        d->next_poll=now+1000u; d->rx_stage=4; break;
+    }
+    case 4: {
+        uint16_t irq;
+        if(!drv_due(now,d->next_poll)) return;
+        /* Poll the cheap DIO1 pin before any SPI read; the software fallback
+         * below still bounds a missing DIO1 line. */
+        if(d->io.dio1 && !d->io.dio1(d->io.ctx) && !drv_due(now,d->deadline-400000u)) {
+            d->next_poll=now+1000u; return;
+        }
+        tx[0]=0x12;
+        if(!radio_xfer(d,tx,rx,4,now)) return;
+        irq=(uint16_t)((uint16_t)rx[2]<<8|rx[3]);
+        if(irq&0x0040u) { radio_rx_stop(d); d->rx_crc_errors++; return; }
+        if(irq&0x0200u) { radio_rx_stop(d); return; }
+        /* RxDone keeps the window "receiving" until the frame is fully read at
+         * stage 7; only the RF receive path is dropped here. */
+        if(irq&0x0002u) { radio_rx_path(d,false); d->rx_stage=5; return; }
+        if(drv_due(now,d->deadline-400000u)) { radio_rx_stop(d); return; }
+        return;
+    }
+    case 5:
+        tx[0]=0x13;
+        if(!radio_xfer(d,tx,rx,4,now)) return;
+        d->rx_len=rx[2]; d->rx_offset=rx[3]; d->offset=0;
+        d->rx_stage=d->rx_len?6u:7u;
+        return;
+    case 6: {
+        size_t i,count=(size_t)d->rx_len-d->offset;
+        if(count>15u) count=15u; /* keeps the transfer within the 18-byte limit */
+        tx[0]=0x1e; tx[1]=(uint8_t)(d->rx_offset+d->offset); tx[2]=0;
+        if(!radio_xfer(d,tx,rx,count+3,now)) return;
+        for(i=0;i<count;i++) d->rx_packet[d->offset+i]=rx[i+3];
+        d->offset=(uint8_t)(d->offset+count);
+        if(d->offset==d->rx_len) d->rx_stage=7;
+        return;
+    }
+    case 7:
+        tx[0]=0x14;
+        if(!radio_xfer(d,tx,rx,5,now)) return;
+        d->rx_rssi_dbm=(int8_t)-(int)(rx[2]/2u); /* RSSI = -rssiPkt/2 dBm */
+        d->rx_snr_q2=(int8_t)rx[3];
+        d->receiving=false; d->rx_stage=0; d->rx_ready=true; d->rx_count++;
+        return;
+    default: radio_rx_stop(d); return;
+    }
+    (void)radio_xfer(d,tx,rx,n,now);
 }
 void drv_radio_poll(drv_radio_t *d,uint32_t now)
 {
@@ -170,7 +273,7 @@ void drv_radio_poll(drv_radio_t *d,uint32_t now)
         case 12: n=packet_params(d,tx,40); break;
         case 13: tx[0]=0x8f; n=3; break; /* buffer bases zero */
         case 14: tx[0]=0x9d; n=2; break; /* GPIO TXEN/RXEN, DIO2 switch disabled */
-        case 15: tx[0]=0x08; tx[1]=2; tx[2]=1; tx[3]=2; tx[4]=1; n=9; break;
+        case 15: tx[0]=0x08; tx[1]=0x02; tx[2]=0x43; tx[3]=0x02; tx[4]=0x43; n=9; break; /* TxDone|RxDone|CrcErr|Timeout */
         case 16: tx[0]=0x93; tx[1]=0x20; n=2; break; /* standby RC fallback */
         case 17: tx[0]=0x1d; tx[1]=0x08; tx[2]=0xd8; n=5; break;
         case 18: tx[0]=0x0d; tx[1]=0x08; tx[2]=0xd8; tx[3]=d->packet[0]|0x1e; n=4; break;
@@ -191,7 +294,10 @@ void drv_radio_poll(drv_radio_t *d,uint32_t now)
         }
         d->stage++; d->deadline=now; return;
     }
-    if(!d->transmitting) return;
+    if(!d->transmitting) {
+        if(d->receiving) radio_rx_poll(d,now);
+        return;
+    }
     if(drv_due(now,d->deadline)) { radio_fault(d,now); return; }
     if(d->io.busy(d->io.ctx)) return;
     switch(d->tx_stage) {
@@ -208,7 +314,7 @@ void drv_radio_poll(drv_radio_t *d,uint32_t now)
         return;
     }
     case 4:
-        d->io.txen(d->io.ctx,true);
+        radio_tx_path(d,true);
         tx[0]=0x83; tx[1]=4; tx[2]=0xe2; tx[3]=0; n=4; break; /* 5 s */
     case 5:
         if(!drv_due(now,d->next_poll)) return;
@@ -216,7 +322,7 @@ void drv_radio_poll(drv_radio_t *d,uint32_t now)
         if(!radio_xfer(d,tx,rx,4,now)) return;
         if(rx[2]&2u) { radio_fault(d,now); return; }
         if(rx[3]&1u) {
-            d->io.txen(d->io.ctx,false); d->transmitting=false; d->tx_count++;
+            radio_tx_path(d,false); d->transmitting=false; d->tx_count++;
         }
         return;
     default: radio_fault(d,now); return;

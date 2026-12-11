@@ -1,0 +1,340 @@
+{
+  "baseline_revision": "702439e456775dc6e8673f02be7a0e1375dcf61a",
+  "moves": {
+    "wiki/design_baseline.md": "wiki/mission/design_baseline.md",
+    "wiki/trn_secondary_mission_proposal.md": "wiki/mission/trn_secondary_mission_proposal.md",
+    "wiki/board_bom_summary.md": "wiki/hardware/board_bom_summary.md",
+    "wiki/flight_computer_bom.md": "wiki/hardware/flight_computer_bom.md",
+    "wiki/flight_computer_connections.md": "wiki/hardware/flight_computer_connections.md",
+    "wiki/sensor_bom.md": "wiki/hardware/sensor_bom.md",
+    "wiki/mass_power_budget.md": "wiki/hardware/mass_power_budget.md",
+    "wiki/temperature_options.md": "wiki/hardware/temperature_options.md",
+    "wiki/temperature_probe_characterisation.md": "wiki/hardware/temperature_probe_characterisation.md",
+    "wiki/flight_software.md": "wiki/software/flight_software.md",
+    "wiki/stm32_pi_link_protocol.md": "wiki/software/stm32_pi_link_protocol.md",
+    "wiki/acquisition_first_fix.md": "wiki/studies/acquisition_first_fix.md",
+    "wiki/fine_landmark_tracking.md": "wiki/studies/fine_landmark_tracking.md",
+    "wiki/navigation_closed_loop_simulation.md": "wiki/studies/navigation_closed_loop_simulation.md",
+    "wiki/navigation_parameter_sources.md": "wiki/studies/navigation_parameter_sources.md",
+    "wiki/wind_retrieval_end_to_end.md": "wiki/studies/wind_retrieval_end_to_end.md",
+    "wiki/wind_science_parameter_sources.md": "wiki/studies/wind_science_parameter_sources.md",
+    "wiki/cansat_mathematics.tex": "wiki/mathematics/cansat_mathematics.tex",
+    "wiki/mathematics_simulation_audit.md": "wiki/mathematics/mathematics_simulation_audit.md",
+    "wiki/cansat_maths_pdf_review.md": "wiki/mathematics/cansat_maths_pdf_review.md",
+    "wiki/mainboard_completion.md": "wiki/history/hardware/mainboard_completion.md",
+    "wiki/mainboard_placement.md": "wiki/history/hardware/mainboard_placement.md",
+    "wiki/schematic_bom_review.md": "wiki/history/hardware/schematic_bom_review.md",
+    "wiki/passive_package_review.md": "wiki/history/hardware/passive_package_review.md",
+    "wiki/example_review_assessment.md": "wiki/references/example_review_assessment.md"
+  },
+  "protected_sha256": {
+    "wiki/history/README.md": "0c8563e043b30a13ec20f27ecfa342a3a2589707a0278efe9b4dfcb728c320d2",
+    "wiki/history/trn_secondary_mission_proposal_2026-09-27.md": "a03ad965384e4491e3d838b65a409e20e88656c654aac5d3c76437234ca2f0b9",
+    "wiki/history/working_materials/proposal_body.md": "b90b87b6950dfc883e14d663bf8237c86946a653fab5fd9e00ad449bb6a4fe1d",
+    "wiki/history/working_materials/README.md": "79e1cb75a2b1659902bc265a3f7c2c7b3a0871b15144324fd26957e4bac89f57",
+    "wiki/history/working_materials/relocation_manifest.json": "4683a90d3f0c0788fec6e8da3c9d7c4e88453fbf2d54ca83e510645b041f6f2b",
+    "wiki/history/working_materials/pdfs/pdr_mark_scheme.pdf": "cfe4fc012158577e2e591c7c52dde1e725a096bff5951789e550d96884435fcf",
+    "wiki/history/working_materials/pdfs/rubric-1.png": "c18365de254bd2414d57964bbaea6e5a65d0d96b72ca9cbb6626c3e92ce5358a",
+    "wiki/history/working_materials/pdfs/rubric-2.png": "bf7d7816c1b18b63b1d282153a03a1931929d8e69ec21daad24cb9310a2b31a7",
+    "wiki/history/working_materials/pdfs/rubric-3.png": "7e3e686cc2d107c1587dd20e9a11b2034a133fa2699cbd4870182b1a0d254f69",
+    "wiki/history/working_materials/pdfs/rubric-4.png": "5e4efa6d60947e0832f24e86a94fc95480314c3abcc2c42a0ccaebe9c54d3cef",
+    "wiki/history/working_materials/pdfs/rubric-5.png": "096a3a93c6e8444f322775c66d3cd0411a50e69d0823f1f359f89b14eac7fc46",
+    "wiki/regulations_2026-27_changes.md": "66becfdf1a0c48b94968794a3cc80e423dc2a28ee91c5c4e5b4126721ff3c03d",
+    "AGENTS.md": "f1ab8346b78bbd76f59a68fff2bed47779149bd0cf618667d47c1a947ff09b5b",
+    "wiki/references/pdr_mark_scheme_reference.pdf": "cfe4fc012158577e2e591c7c52dde1e725a096bff5951789e550d96884435fcf"
+  },
+  "preexisting_missing_links": [
+    {
+      "source": "code/firmware/stm32/README.md",
+      "target": "../../../BOTS/PLANS/flight-work/fw-hal-report.md"
+    },
+    {
+      "source": "code/firmware/stm32/SOURCES.md",
+      "target": "../../../BOTS/PLANS/2026-10-26-flight-software-interfaces.md"
+    },
+    {
+      "source": "code/firmware/stm32/SOURCES.md",
+      "target": "../../../BOTS/PLANS/flight-work/fw-app-report.md"
+    },
+    {
+      "source": "wiki/board_bom_summary.md",
+      "target": "../pcb/cansat_control/cansat_control.kicad_sch"
+    },
+    {
+      "source": "wiki/board_bom_summary.md",
+      "target": "../pcb/cansat_control/cansat_interfaces.kicad_sch"
+    }
+  ],
+  "updates": [
+    {
+      "old": "BOTS/PLANS/2026-11-02-flight-software-open-items.md",
+      "new": "BOTS/PLANS/2026-11-02-flight-software-open-items.md",
+      "before_sha256": "8ac96575602cd4025e1641701c3facef0cafbb45e9bc7b87d2ed60b34e91b346",
+      "after_relocation_sha256": "8cc9ef926f28f7346649c788dd160cd2dd4494467935cc95a9aa40b793d521a0"
+    },
+    {
+      "old": "BOTS/PLANS/DECISIONS.md",
+      "new": "BOTS/PLANS/DECISIONS.md",
+      "before_sha256": "28fa1d240c3dffb102ea98fd6feabc5b7356948bb777a9ba6b2354710f017040",
+      "after_relocation_sha256": "1933dc9549ca4ea3386e605f8b4fb9f465882ff13b4aa4d943c730872c1abf8d"
+    },
+    {
+      "old": "BOTS/PLANS/DOCUMENT_ALIGNMENT_2026-10-13.md",
+      "new": "BOTS/PLANS/DOCUMENT_ALIGNMENT_2026-10-13.md",
+      "before_sha256": "3b0eb3282867fe6e212c5989808dc66d85d8ccabfc1b588ea4cfcf8eda9974ad",
+      "after_relocation_sha256": "09b433238d73d0ebeda96e20d8307d942c771183efb09a6511caa84582ddeee9"
+    },
+    {
+      "old": "BOTS/PLANS/PDR_2026-27_PLAN.md",
+      "new": "BOTS/PLANS/PDR_2026-27_PLAN.md",
+      "before_sha256": "23bf59ad138e978e885d341d6ed294a742f2cc0910ad2dcbf59a84979050cfa6",
+      "after_relocation_sha256": "30d776a2db32ed627a2a17588768bc2a68a58fa7915e7cd6990f4f5f905ed7c3"
+    },
+    {
+      "old": "BOTS/PLANS/PDR_FULL_MARKS_CHECKLIST.md",
+      "new": "BOTS/PLANS/PDR_FULL_MARKS_CHECKLIST.md",
+      "before_sha256": "75bd1676dfac69b17b73f8b4c6945843d5400ce9c8ccf8e286b8116e48779534",
+      "after_relocation_sha256": "30b0f7a3aee29c0acd97b37bb0422348e3b84fd6383ed1e8fa126e82063d42e1"
+    },
+    {
+      "old": "BOTS/PLANS/README.md",
+      "new": "BOTS/PLANS/README.md",
+      "before_sha256": "18a4ca1bfce62f59732c441cc1218702ad985faf4c3d43927eed992dec820d6e",
+      "after_relocation_sha256": "73178253c9a30b880784bd3503f01e28cbeb151634b02a13c809eadadafa36a9"
+    },
+    {
+      "old": "BOTS/PLANS/STATUS.md",
+      "new": "BOTS/PLANS/STATUS.md",
+      "before_sha256": "f7f8d1e63b6757add5514224f4deb3951e0707f6fe81be990da80362e102dc0e",
+      "after_relocation_sha256": "3324b80c7daf4ef0a8d6ee9155bb33afe324b599800885d8d024e3a4164291ca"
+    },
+    {
+      "old": "BOTS/PLANS/TEMPERATURE_STATUS.md",
+      "new": "BOTS/PLANS/TEMPERATURE_STATUS.md",
+      "before_sha256": "aa4aac907fb0d538847bb3c4298f85597e171c8893adc7846cf00071b5f1569f",
+      "after_relocation_sha256": "5b21b82538a965ed27f2c30e7f9f212646ad4a71a1a7f0deee28c2c91aa7fabf"
+    },
+    {
+      "old": "code/cansat/__init__.py",
+      "new": "code/cansat/__init__.py",
+      "before_sha256": "faa7d5a44b16e97d1e288ea368a054fc3edfac54baa5acb66853de32febf378c",
+      "after_relocation_sha256": "4c9c6c8ee30bcb71ee7309743baa206224f2b7088c86998b6874f57866ae78ad"
+    },
+    {
+      "old": "code/cansat/coarse.py",
+      "new": "code/cansat/coarse.py",
+      "before_sha256": "1517698ab8d783d38106a13e57975e1d1deb9f02a9f341a7ba5c2ce2670bda20",
+      "after_relocation_sha256": "2dbaf2c21ad658a4c107905ef06cb5ef143cd74644f4f7830f5c150b2665efa5"
+    },
+    {
+      "old": "code/cansat/link.py",
+      "new": "code/cansat/link.py",
+      "before_sha256": "d241d2fd67bfebd13bb0fa779b611293311d280026cda91209e708fac4ac5417",
+      "after_relocation_sha256": "1c35a3aaafe3da9e27d3a4a5742ec59ec18c3b85644d57fab38e97966affcaf1"
+    },
+    {
+      "old": "code/deploy/pi/README.md",
+      "new": "code/deploy/pi/README.md",
+      "before_sha256": "e01e60cfe088bf2479d5f9a73e396f5ef65d2b34d685271860b8a912a90fab1b",
+      "after_relocation_sha256": "41cd5a94a06939d338a13e184b79797086f345970da3f2f1425ad499116ebdc2"
+    },
+    {
+      "old": "code/firmware/stm32/SOURCES.md",
+      "new": "code/firmware/stm32/SOURCES.md",
+      "before_sha256": "b7b03c1c9883ec5c9bd708cdb990ce9b6b28fddb39226771b0c10dcae08aec7f",
+      "after_relocation_sha256": "30ee5431155e9cedba2357a2c91eda7299b205a1a1b98396f6c487c34954a079"
+    },
+    {
+      "old": "README.md",
+      "new": "README.md",
+      "before_sha256": "3ff6a2ad47506e0fb1305f3a0c977b2c97deb7b16896c39b6c18d692c3d42124",
+      "after_relocation_sha256": "df6b6e9a2c0ab40cf05465258d82374f5ca8e19568396e6c3571d404c2031f38"
+    },
+    {
+      "old": "sim/nav/run_acquisition_mc.py",
+      "new": "sim/nav/run_acquisition_mc.py",
+      "before_sha256": "bdde8beeda33fa8dcf7994bfc8f0d23116e1850cbd8cce52573f4b10e491fdf9",
+      "after_relocation_sha256": "e820b97caddfc1078ed574c85f28ac79a10164fee5eafb310ff203a39deb4b0c"
+    },
+    {
+      "old": "sim/nav/run_wind_mc.py",
+      "new": "sim/nav/run_wind_mc.py",
+      "before_sha256": "ac73ec37759dc963f72b2dfd300293f674125181c4557f4491a21a3f3c79ca49",
+      "after_relocation_sha256": "5fa2bce2adb7934c7db16ef2032e429a5e5d85a355f5fdf3b68594b3b869dc0d"
+    },
+    {
+      "old": "sim/README.md",
+      "new": "sim/README.md",
+      "before_sha256": "5d14b64dff03df978c9df2afe96ae44c3f7c48c613387003f437fd7113cadb32",
+      "after_relocation_sha256": "eef6ee3eee2058361d0557766626aed466841cc8d10443a06f6f11980b1e1923"
+    },
+    {
+      "old": "sim/systems/budget.py",
+      "new": "sim/systems/budget.py",
+      "before_sha256": "2116054d7f670c0cd91c912c8f06d5b43f9b7014f00805be6be74a1e5159a5c0",
+      "after_relocation_sha256": "434b782fde8b317877d31d48542dd9124cbb42bd26239d26fc1b77dfe420864c"
+    },
+    {
+      "old": "sim/systems/run_sizing.py",
+      "new": "sim/systems/run_sizing.py",
+      "before_sha256": "b35ffb904b95998ede67b1b10c61af5ef9aa9677edcce809e403b5745f6f3ff1",
+      "after_relocation_sha256": "0f1faf5414e42245a2382af75ce94e744543f8baa9146aaa2c55ca3d0121752e"
+    },
+    {
+      "old": "wiki/acquisition_first_fix.md",
+      "new": "wiki/studies/acquisition_first_fix.md",
+      "before_sha256": "3a1350aa097ec8b554118f1b482be75e809efa0b6b5f1487a2b7bc307ba20450",
+      "after_relocation_sha256": "cc90bf8d44d042ceaaa0b7d8eac22f412c59818673df8662d58671513160f2c4"
+    },
+    {
+      "old": "wiki/board_bom_summary.md",
+      "new": "wiki/hardware/board_bom_summary.md",
+      "before_sha256": "58c0088c24e8f96558ad63d11e69300dd9645b2f0f115823d536320082a6976f",
+      "after_relocation_sha256": "e55f0c8621e7c06e8d82a842540375e4b344c4acd132baab1af5cddeba5eed35"
+    },
+    {
+      "old": "wiki/cansat_mathematics.tex",
+      "new": "wiki/mathematics/cansat_mathematics.tex",
+      "before_sha256": "e1f05ecbb1ed232dfbd198968b516112223c23f0c07ccfdf5ac6d699b6cb91ef",
+      "after_relocation_sha256": "ccbbdd6c042d46755476cc6cde34a675f556dcd8e326d24ac011e4b439d8f7c7"
+    },
+    {
+      "old": "wiki/cansat_maths_pdf_review.md",
+      "new": "wiki/mathematics/cansat_maths_pdf_review.md",
+      "before_sha256": "d4f6e6c920bc272a45a3b39a3b905413039a4476f879133f763a4a54ec833f09",
+      "after_relocation_sha256": "701ad87bdbaeed2b0ff237361d38741177d20250603bcf513a058ef764de9107"
+    },
+    {
+      "old": "wiki/design_baseline.md",
+      "new": "wiki/mission/design_baseline.md",
+      "before_sha256": "3c51868b093ad08ea2fb18fbe843e6ac49ccac736995a3fe65191e29b6deeb12",
+      "after_relocation_sha256": "0c20fd4e37b1ebc8b8901412cb11775009fb31677685a8365ca9d5cc5078148a"
+    },
+    {
+      "old": "wiki/example_review_assessment.md",
+      "new": "wiki/references/example_review_assessment.md",
+      "before_sha256": "ec484d38e71f56e44182d708652bbb36f1458c724be2d49a0ae733f0c954fca0",
+      "after_relocation_sha256": "ec484d38e71f56e44182d708652bbb36f1458c724be2d49a0ae733f0c954fca0"
+    },
+    {
+      "old": "wiki/fine_landmark_tracking.md",
+      "new": "wiki/studies/fine_landmark_tracking.md",
+      "before_sha256": "b23636d23c028749e490b24c9b33bb0d3413b9a2c84d163a150c5476964ba749",
+      "after_relocation_sha256": "7b45673af1ba9542c2cb6bdad5709b8cafcaf00c5f1daddc4a95b7ea193f39d8"
+    },
+    {
+      "old": "wiki/flight_computer_bom.md",
+      "new": "wiki/hardware/flight_computer_bom.md",
+      "before_sha256": "d72d025e70dcf95fac4fc752e62fde1bbe14eb2ce69207ff7d6fd9ce01f57ae4",
+      "after_relocation_sha256": "44bf93c62999d89ace31f1078f0ae5b670f9a51ce060283984e508ba77da884c"
+    },
+    {
+      "old": "wiki/flight_computer_connections.md",
+      "new": "wiki/hardware/flight_computer_connections.md",
+      "before_sha256": "aaaf64fe28ebe23dbca88e5a332e0d7e8ac798ec595dd98b363559ee41df1fcb",
+      "after_relocation_sha256": "d98c64ebf087046a4873986b049483a140090db170288b8e70b1953c5fcaebdb"
+    },
+    {
+      "old": "wiki/flight_software.md",
+      "new": "wiki/software/flight_software.md",
+      "before_sha256": "906c153f06b236f584ae25b6a13612f63db158c530a870ffdd032c17b688646e",
+      "after_relocation_sha256": "9ddc21b1350af9dbdbe6822f9723408cc771875cdb5c3bdcb4cd728ebc331330"
+    },
+    {
+      "old": "wiki/mainboard_completion.md",
+      "new": "wiki/history/hardware/mainboard_completion.md",
+      "before_sha256": "a051f95802192cfa85c021d35df88ad22c1890032ecfaa82003925030f65a395",
+      "after_relocation_sha256": "3005e0339775462c32aba32d49345d1dfd3b00bea700026b6b92fc07615b654b"
+    },
+    {
+      "old": "wiki/mainboard_placement.md",
+      "new": "wiki/history/hardware/mainboard_placement.md",
+      "before_sha256": "cbd24e360c6b0baffc003a7631dfa55ad92d15d78637006560928820c42609b0",
+      "after_relocation_sha256": "d5e794c8bf5c75580d015bef120569b058fa5a16b6d2a2bce0fa05fb0b8d254d"
+    },
+    {
+      "old": "wiki/mass_power_budget.md",
+      "new": "wiki/hardware/mass_power_budget.md",
+      "before_sha256": "6a9b111f17099edc306e526a88802fd19d664a61dbe2e496a0514f04f7346b71",
+      "after_relocation_sha256": "ee86bcf63471f47b84b64ff4d44f7fc2a2e899858e08a073682e6040f42924b9"
+    },
+    {
+      "old": "wiki/mathematics_simulation_audit.md",
+      "new": "wiki/mathematics/mathematics_simulation_audit.md",
+      "before_sha256": "836a2c299324bb3a05993d3973b476ac04264dea97ad48af9212b1dad39f1799",
+      "after_relocation_sha256": "6d4ca7bfd2005e8b7d5bc986285b52207eba38266dc6ac29ad1a3a1899d2d269"
+    },
+    {
+      "old": "wiki/navigation_closed_loop_simulation.md",
+      "new": "wiki/studies/navigation_closed_loop_simulation.md",
+      "before_sha256": "0670628dda8a0d0816b1172af9d2abbb1745833b6dfc44713a8e0305884cc274",
+      "after_relocation_sha256": "fd4baf2872654878ed67243091b6b8cfe02db7fd79b31a619f9230421da9b506"
+    },
+    {
+      "old": "wiki/navigation_parameter_sources.md",
+      "new": "wiki/studies/navigation_parameter_sources.md",
+      "before_sha256": "d1c122f259b0de351874a14176e0ecc557c3857f93e43d3f9864b64b3f02984b",
+      "after_relocation_sha256": "d76a851e927c7a725d8d2ddfbf6d79e2a5bcdef46229ada9b373958eb7c6bee5"
+    },
+    {
+      "old": "wiki/passive_package_review.md",
+      "new": "wiki/history/hardware/passive_package_review.md",
+      "before_sha256": "8dc65d5955b442c4463796e77a8d7213517b1e4352381c62aff59d19e1103996",
+      "after_relocation_sha256": "f993caddf44232667296e8d0b820f1b521b976f38ea55a1674e8ea4058b5c154"
+    },
+    {
+      "old": "wiki/README.md",
+      "new": "wiki/README.md",
+      "before_sha256": "9f76f04ed0424910c128a85f6fe3f99fe946b66f3915529e038a357d9d69a1bf",
+      "after_relocation_sha256": "46d9de763e87342dfa36f7721c392df4fba36137b85faa0a1481c4cdd166f3d9"
+    },
+    {
+      "old": "wiki/schematic_bom_review.md",
+      "new": "wiki/history/hardware/schematic_bom_review.md",
+      "before_sha256": "b89a52ab0951e324d17cdc10fc674d61630ebd5023b356fae1f676f43d451d6e",
+      "after_relocation_sha256": "693a1d49bf4e175b966a80b8292d7ae8dc433af62bcf55d8cc104f59fc7b37f6"
+    },
+    {
+      "old": "wiki/sensor_bom.md",
+      "new": "wiki/hardware/sensor_bom.md",
+      "before_sha256": "3915b92b094afaaa35c9f625e9e015181ea582eca35f10e2d7f225e4a58b023a",
+      "after_relocation_sha256": "5baf8b41113dacbb1a7215fd2bee4151baa6237365245c90fe12041007e71a9f"
+    },
+    {
+      "old": "wiki/stm32_pi_link_protocol.md",
+      "new": "wiki/software/stm32_pi_link_protocol.md",
+      "before_sha256": "3ccaf5e283f0d65990d1487b24b216624b801d707a4fe2443907bc68911c3d70",
+      "after_relocation_sha256": "76251091180c39d9a9d26091cdecf474bd59c9919683970d258a7defcd746b06"
+    },
+    {
+      "old": "wiki/temperature_options.md",
+      "new": "wiki/hardware/temperature_options.md",
+      "before_sha256": "38629ee87d6af98ade1080f00eb2a0fd5d89cddea2c0ef192e5ddc50b08e5295",
+      "after_relocation_sha256": "ef60f9fbf9066461c5cf7bd958ca40124f09f762d778210241fb3385ff6e2864"
+    },
+    {
+      "old": "wiki/temperature_probe_characterisation.md",
+      "new": "wiki/hardware/temperature_probe_characterisation.md",
+      "before_sha256": "e7154c3873aa8a4898eb9e96efc9cdefe5890f90c12c9a0e7a338d9dd4e50f16",
+      "after_relocation_sha256": "43171eefd5b1c16090b4da675f036c9720acd16081708133a189731f53f506c5"
+    },
+    {
+      "old": "wiki/trn_secondary_mission_proposal.md",
+      "new": "wiki/mission/trn_secondary_mission_proposal.md",
+      "before_sha256": "fec7796a1699cf606ed8069c285c70bcfb808d6d2ba892108b20138b6a6a1681",
+      "after_relocation_sha256": "c39b22687f60e44fb4aded3cf61a906c353ef9a963f70a7cf9318ac50dfa2138"
+    },
+    {
+      "old": "wiki/wind_retrieval_end_to_end.md",
+      "new": "wiki/studies/wind_retrieval_end_to_end.md",
+      "before_sha256": "a0f13225dc9e489e5a04ed20a0b19f71299f9e5dfcc87a55907ee625949be0e6",
+      "after_relocation_sha256": "9ba50e16e8fea25e258bb2d2dd37039fb96df02e7279841143d9af3e2d6d33f7"
+    },
+    {
+      "old": "wiki/wind_science_parameter_sources.md",
+      "new": "wiki/studies/wind_science_parameter_sources.md",
+      "before_sha256": "1c0a0a560c3ada30bd535f0eb7facc4e13ccb9725e78d87edceb301ec975c6a6",
+      "after_relocation_sha256": "611b60e648e535e485b7eb2440c68e369d1b4a973af86b1caa07ed61f18ba3b7"
+    }
+  ]
+}

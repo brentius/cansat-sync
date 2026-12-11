@@ -13,7 +13,7 @@ tracking (fine), navigation (eskf), the wind filter and landing prediction. Noth
 STM32F405, which handles timing, sensors and the radio. Two things here are
 the contract its firmware has to meet: the packet layout in telemetry, and the
 serial protocol between the two processors in link (specified in
-wiki/stm32_pi_link_protocol.md, with test vectors in tests/link_vectors.json).
+wiki/software/stm32_pi_link_protocol.md, with test vectors in tests/link_vectors.json).
 link is the Pi's end of that protocol and the reference for the STM32's end;
 the C twin now lives in code/firmware/stm32; its target execution remains unqualified.
 """

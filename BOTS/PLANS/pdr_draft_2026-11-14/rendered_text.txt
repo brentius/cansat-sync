@@ -1,0 +1,711 @@
+PAGE 1
+UK CANSAT COMPETITION / 2026–27
+Preliminary
+Design Review
+Terrain-relative navigation
+and image-derived wind proﬁling
+Primary temperature and pressure telemetry
+during passive parachute descent
+PRELIMINARY DRAFT / REVISION 0.1
+Prepared 14 November 2026
+Team identiﬁer To be conﬁrmed by the team; no personal names
+PDR deadline 26 November 2026, 23:59
+CDR deadline 4 February 2027, 23:59
+Format 8 main pages + 4 appendix pages; cover excluded
+Design baseline Raspberry Pi Zero 2 W + STM32F405; passive canopy
+Purpose of this draft. A reviewable starting point drawn from the current project records and the new PDR
+guidance. Physical compliance and mission performance have not been demonstrated. Proposed arrangements
+and missing team information are marked explicitly.
+AI-assisted drafting and original conceptual diagrams: OpenAI Codex (GPT-6.1 Sol), 14 November 2026. Sources
+and attribution limits are in Appendix D. Students must verify, understand and revise the report before submis-
+sion.
+
+PAGE 2
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+1 Team & Mission
+1.1 Team Organisation and Roles
+The actual team size, allocations and skills are not recorded in the available evidence. The following
+four-person allocation is proposed for editing, not a claim about registered students; merge or extend
+it to match the real team. [G1, L1]
+• Student 1 — project and outreach lead: schedule, budget, evidence register, report coordina-
+tion and audience bookings.
+• Student 2 — electronics and primary lead: power, STM32 sensing, radio, ground receiver and
+electrical integration.
+• Student 3 — software and science lead: Pi camera, terrain matching, navigation, wind analysis
+and independent GNSS comparison.
+• Student 4 — mechanics and veriﬁcation lead: enclosure, recovery, ﬁt/mass, load tests and
+integrated test records.
+1.2 Missions
+Primary mission
+After release and during descent, our CanSat will measure air temperature with an external NTC probe
+and pressure with an MS5611, and transmit both once per second from an STM32F405 through an
+E22 LoRa radio to the ground station. A planned Python ground program will log the packets, derive
+relative altitude and plot altitude against time and temperature against altitude. [G2, L2]
+Secondary mission
+Our secondary mission will test whether a downward-looking IMX296 camera, an onboard map, a
+BMI088 IMU and pressure data can locate a passively descending CanSat without feeding GNSS posi-
+tion or velocity into its terrain-relative navigation (TRN) ﬁlter, then use the trajectory to estimate a
+layered wind proﬁle. This explores low-cost navigation when satellite positioning is unavailable, with
+relevance to planetary landing techniques. A Pi Zero 2 W will run image matching and a navigation
+ﬁlter; independently logged MAX-M10S GNSS supplies comparison data. Our core targets are hor-
+izontal error at most 10 m above 80 m and a ﬁrst conﬁrmed ﬁx within 5 s of canopy settling (T1),
+plus image-minus-GNSS wind diﬀerences at most 0.5 m/s RMS per horizontal axis in 20 m layers over
+80–300 m (S1). These are unproved targets: S1 measures agreement between methods, not absolute
+wind accuracy. If live TRN fails, imagery and sensor logs support a separately labelled post-ﬂight
+investigation. [L2, L3]
+Science boundary. There are no steering actuators. Wind retrieval assumes a calibrated relationship between
+canopy motion and air motion; canopy glide, swing, map bias and short layer residence times may dominate
+uncertainty. T2 uncertainty checks and T3 landing predictions are supporting analyses; exploratory S2–S4 work
+is lower priority.
+What exists today
+Selected parts, interface deﬁnitions, integrated candidate software and retained synthetic studies exist.
+No physical article, calibration, measured radio range, real-site TRN result or ﬂight evidence was
+established by this draft. Software and calculations establish a route to feasibility; they do not establish
+achieved mission performance. [L2–L5]
+14 November 2026 | Anonymous team Main 1 / 8
+
+PAGE 3
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+2 Software Design
+The STM32 schedules sensing, health, logging and the primary downlink independently of Linux or
+vision. The Pi is powered and booted before loading, and stays powered during pad waiting and launch.
+Both processors still share the battery and associated power failure modes. [L2, L4]
+Platform Language /
+libraries
+Purpose and compatibility
+STM32F405 C; bounded drivers
+and hardware
+abstraction
+Sensor timing, compensation, ﬂight states, 1 Hz telemetry
+and NOR journal; 3.3 V interfaces.
+Pi Zero 2 W Python; NumPy,
+Picamera2/libcamera,
+pyserial
+Camera capture, map matching, navigation, wind,
+prediction and SD logs. Pi memory and timing require
+target checks.
+Ground laptop Python decoder;
+proposed plotting
+layer
+Decode the shared 40-byte format, reject bad CRCs,
+preserve sequence/time and export graphs. Receiver
+application not yet integrated.
+NTC + MS5611
+temperature
+/ pressure
+STM32 scheduler
+compensate + journal
+40-byte packet
+E22 radio / 1 Hz
+Ground receiver
+log + plots
+Figure 1: Primary path: continues to be scheduled if the Pi or camera fails. Proposed ground software is
+included as a required completion item.
+IMX296 images
++ calibrated map
+Coarse acquisition
+conﬁrmed ﬁx /
+ﬁne matcher
+Navigation ﬁlter
+TRN track +
+uncertainty
+Wind / landing
+SD logs +
+radio summary
+STM32 IMU
++ pressure
+captured camera timing
+GNSS comparison
+position / velocity
+held out of TRN
+Figure 2: Secondary processing. GNSS position/velocity is held out of TRN; common PPS timing does not
+supply a navigation observation. Diagrams are conceptual.
+The STM32–Pi link uses 230400-baud UART, COBS framing and CRC-16, with cumulative IMU inte-
+grals at nominal 100 Hz. Camera capture targets 5 Hz, distinct from the unbenchmarked processing
+rate. Invalid/stale secondary data must be ﬂagged rather than reused as current. Below 80 m, the
+implemented policy is bounded inertial/barometric coasting. [L2, L4, L6]
+Veriﬁcation already recorded. The 29 October software report records C host checks, a linked Cortex-
+M4F image, Python integration tests and ﬁve synthetic ﬂight/fault scenarios. Target execution, camera timing,
+actual Pi throughput and physical fault recovery remain unveriﬁed. Appendix C provides the evidence locator
+and indicative decoder code.
+14 November 2026 | Anonymous team Main 2 / 8
+
+PAGE 4
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+3 Project Planning
+3.1 Milestone plan
+Dates below are proposed gates, to be reconciled with parts lead times, school access and holidays.
+Host/synthetic software groundwork exists for the physical integration gates, which are not yet started.
+Role owners are provisional. [L1, L4]
+Milestone Target date Owner Status
+PDR reviewed, evidence gaps labelled, PDF submitted 26 Nov 2026 Student 1 In progress
+Flight parts available; full cost ledger reviewed 4 Dec 2026 Student 2 Not started
+Canopy and attachment prototype tested at ﬂight mass 12 Dec 2026 Student 4 Not started
+Flight board sends primary data to ground plots 18 Dec 2026 Student 2 Not started
+Camera, real-image replay and Pi timing gate 8 Jan 2027 Student 3 Not started
+Complete stack ﬁts envelope and passes mass gate 15 Jan 2027 Student 4 Not started
+Range, endurance, drop and fault campaign closed 25 Jan 2027 Students 2–4 Not started
+CDR report and physical-build video submitted 4 Feb 2027 Student 1 Not started
+3.2 Team Skills and External Support
+Actual skill coverage and support secured are to be conﬁrmed; role assignment alone is not evidence
+of proﬁciency. Use “lead”, “support” or “training needed” after a student skills review.
+Project
+management
+Outreach Programming Electronics
+Student 1 Conﬁrm Conﬁrm Conﬁrm Conﬁrm
+Student 2 Conﬁrm Conﬁrm Conﬁrm Conﬁrm
+Student 3 Conﬁrm Conﬁrm Conﬁrm Conﬁrm
+Student 4 Conﬁrm Conﬁrm Conﬁrm Conﬁrm
+Proposed support routes: the Team Leader arranges supervised electronics/embedded bring-up, a suit-
+able mentor reviews the load-test ﬁxture and canopy, and a calibration adviser reviews thermal/pressure
+references. A STEM Ambassador request is a route suggested by the guidelines; none of this support
+is recorded as secured. Student 1 should record the contact route, requested help and conﬁrmation
+date. [G2, L1]
+3.3 Top Risks
+Risk Likelihood /
+Impact
+Mitigation
+Live navigation misses CDR
+readiness; secondary science
+incomplete
+High / High Prove camera and real imagery early; retain independent
+primary path and onboard logs; cut exploratory analyses
+ﬁrst.
+Package exceeds ﬁt or 350 g;
+rocket launch refused
+Medium / High Conservative all-up weighing, dummy ﬁt ﬁxture and
+removable ballast; freeze a mass ledger before enclosure
+manufacture.
+Parts, school access or skills
+delay integrated tests
+Medium / High Check suppliers and holiday access now; train a backup for
+each lead; obtain mentor support and protect January test
+time.
+14 November 2026 | Anonymous team Main 3 / 8
+
+PAGE 5
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+4 CanSat Design and Initial Build
+4.1 Mechanical Design
+The selected architecture has separate POWER, MAIN and RF boards, a side-mounted Pi and a
+downward camera. The revised POWER outline, board retention and enclosure are not frozen; cad/
+currently has no mechanical model. The sketch below is a new packaging concept, not an as-built
+or interference-checked drawing. [L2, L5]
+RF + internal GNSS patch
+MAIN / STM32
+sensors
+POWER (position TBD)
+Protected
+2S battery
+Pi Zero 2 W (side)
+Camera + lens
+Retained hardpoint; structural load path
+Internal radio antenna; clear non-metallic wall
+Vented static pressure;
+shielded NTC in envelope
+Master switch and battery access
+Optical aperture/window: focus and clearance TBD
+115 mm maximum envelope
+66 mm maximum diameter
+Figure 3: Conceptual section, not to scale. Dashed boundary is the launch envelope. Relative component sizes,
+clearances and hardpoint geometry require CAD veriﬁcation.
+Item Proposed choice / rationale Unresolved evidence
+Shell and frame Non-metallic printed prototype; PETG
+candidate for toughness and access
+Material, wall thickness, RF detuning,
+impact and 20 g retention tests
+Camera opening Clear aperture or optical window; secure
+focus/lock
+Vignetting, scratch protection, distortion
+and calibration
+Recovery load path Retained lines/swivel into frame, not
+PCB headers
+Proof load, seams/knots and battery
+retention
+The latest mass model expects about 335 g, leaving only 15 g to the limit; it predicts a 6–15% chance
+of exceeding 350 g under its assumptions. These are calculated uncertainties, not weighing results.
+Include canopy conservatively until the launch provider clariﬁes mass accounting. A complete stowed
+ﬁt gauge, weighed assembly and photographed prototype are priorities. [G2, L7]
+14 November 2026 | Anonymous team Main 4 / 8
+
+PAGE 6
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+4.2 Electrical Design
+The STM32F405 provides bounded sensing and telemetry while the Pi supplies the camera software
+ecosystem and image processing. This adds power, mass and interface complexity, but lets a Pi appli-
+cation failure leave primary scheduling intact. All component selections remain subject to schematic
+reconciliation, procurement and bench qualiﬁcation. [L2, L4, L5]
+Device /
+interface
+Selection and capability Limitations / compatibility work
+GA10K3MCD1
+NTC; ADS1115
+I2C
+External air-temperature probe; 150 kΩ
+excitation, OPA333 buﬀer and quiet 3.0 V
+rail
+Requires calibration and installed response
+test; self-heating/settling unmeasured.
+MS5611 die temperature is not air
+temperature.
+MS5611; I2C Compensated pressure; nominal 50 Hz
+acquisition with slower die-temperature
+correction
+Static vent, reference oﬀset and noise
+characterization needed; pressure resolution
+is not absolute altitude accuracy.
+BMI088; SPI Separate accelerometer/gyro captures;
+high-rate integration and 100 Hz link
+snapshots
+Bias, vibration, group delay and camera
+alignment require tests.
+IMX296; CSI to Pi Global shutter, native 1456 × 1088 pixels; 5
+Hz capture target
+Zero-speciﬁc cable, provisional Edmund
+optics; XTR must be level shifted to 1.8 V.
+No Pi throughput measurement.
+MAX-M10S;
+UART/PPS
+Independent GNSS comparison and
+common timing
+RF view, multipath and ﬁx quality matter;
+no GNSS coordinates/velocity in TRN
+updates.
+E22-900M22S; SPI LoRa downlink and small 40-byte
+primary/summary packet
+Antenna match, radiated power, retuning
+and ﬂight range unveriﬁed.
+W25Q128; SPI 16 MB independent NOR sensor journal Rolling preﬂight logging with descent
+retention; not 3 h of full-rate raw IMU.
+Protected 2S pack
+fuse + reverse
+protection
+POWER board
+5.1 V / 3.3 V / quiet 3.0 V
+5.1 V: switched Pi + camera
+3.3 V: MAIN / RF
+3.0 V: NTC analogue chain
+Figure 4: Selected functional power tree. POWER–MAIN connector, returns, enables and remote analogue-rail
+stability require review; this is not a circuit schematic.
+The protected 7.2 V, 3.3 Ah minimum pack has nominal energy 7.2 × 3.3 = 23.76 Wh. The latest model
+assumes 19.6 Wh usable; 3 h of waiting with Pi idle, a ﬂight and 1 h of beaconing use approximately
+4.3 Wh. Capacity, cold derating, startup peaks and actual assembled loads are unmeasured; this does
+not prove the three-hour requirement. [L2, L7]
+Initial build status. Parts/BOM work and candidate software exist. The PCB restart and POWER/MAIN
+split must be checked against current ﬁles; historical renders and saved combined-board wiring do not establish
+present board readiness. No fabricated/assembled board, powered breadboard result or physical photograph
+was veriﬁed. The complete delivered ﬂight-cost ledger is still missing; compliance with £400 cannot yet be
+claimed.
+14 November 2026 | Anonymous team Main 5 / 8
+
+PAGE 7
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+4.3 Landing & Recovery System
+We propose a bright, reusable, passive round canopy as the ﬁrst test article, with retained suspension
+lines and a swivel. Type, fabric, porosity and attachment geometry are not frozen. A symmetric
+low-glide canopy is desirable for wind estimation; repeatable descent and swing behavior matter more
+than appearance. No motorised descent or inﬂatable system is proposed. [G2, L2]
+For an initial sizing calculation, assume ﬂight mass m = 0.335 kg, drag coeﬃcient CD = 0.75, air
+density ρ = 1.225 kg/m3 and target settled descent speed v = 11.0 m/s. Equating drag and weight
+gives
+1
+2 ρCDAv2 = mg, A = 2mg ρCDv2 = 2(0.335)(9.81) (1.225)(0.75)(11.0)2 ≈ 0.0591 m2.
+The equivalent circular area diameter is d =
+√
+4A/π ≈ 0.274 m. This is a calculated aerodynamic
+reference area, not a ﬁnished canopy pattern or measured drag coeﬃcient. Fabric area, hems, vents
+and inﬂation must be considered when making the prototype. Measure the ﬂight mass and settled
+speed, then resize and rerun aﬀected models. [G1, L7]
+The 11 m/s target provides margin above the rule’s 10 m/s minimum, within its recommended 10–15
+m/s range. Proof-load the complete attachment path above the required 50 N before supervised drop
+testing. A 60 N / 30 s proof load is proposed; it does not replace a deployment/strength assessment.
+At 335 g the static equivalent of 20 g is approximately 65.7 N, but a static check alone cannot qualify
+rocket shock or vibration. [G2]
+Recovery and data resilience
+Bright fabric, buzzer/LEDs and downlinked position aid recovery. Recovery is not guaranteed, so the
+primary log must reach the ground and key secondary summaries should be downlinked; full imagery
+remains at risk on the SD card. A safe recovery procedure and permitted launch-site search area must
+be agreed. These are planned controls, not a recovery trial result.
+4.4 Ground Support Equipment
+The existing records do not specify a built ground receiver. We propose a second E22-900M22S
+with a 3.3 V SPI-capable USB-connected controller and suitable antenna, a laptop, spare leads and
+independent ground power. A controller such as a Pico is a candidate, subject to pinout, driver and
+power checks; do not connect the SPI-only E22 directly to a UART adapter. Matching the ﬂight radio
+reduces modem compatibility risk. Receiver choice and procurement are not yet approved. [L1, L2]
+The planned ground application will use the shared packet decoder, retain raw packet bytes and arrival
+times, count sequence gaps and plot valid primary values with explicit missing-data markers. Start
+with an omnidirectional antenna; consider a directional ground antenna only after enclosure-level range
+tests. Ground equipment is excluded from the competition ﬂight-cost ceiling. [G2, L8]
+The candidate mode is 869.525 MHz, SF7, 125 kHz bandwidth, CR4/5 and one 40-byte packet per
+second: calculated airtime 82.176 ms, or 8.22% duty cycle before other traﬃc. Ofcom IR2030/1/19
+(23 October 2026) permits airborne use in 869.40–869.65 MHz, with a 500 mW ERP ceiling and a
+duty-cycle option of at most 10%. Actual emissions, ERP, total traﬃc and organiser allocation must
+be veriﬁed. Frequency is currently a compile-time setting; demonstrate a practical change procedure
+and conﬁrm its acceptance with the launch provider. [R1, L2, L9]
+14 November 2026 | Anonymous team Main 6 / 8
+
+PAGE 8
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+5 Testing
+These are proposed acceptance criteria, to be reviewed by the team and supervisors. None is
+reported as physically passed. Preserve raw logs, setup photos, instrument details, conﬁguration and
+failure records. Appendix A traces all fourteen competition constraints. [G1, G2]
+Test What it veriﬁes Pass criteria / response to failure
+Complete primary
+chain
+Sensor acquisition, 1
+Hz downlink and
+plots
+Over 10 min, schedule 600 packets and receive at least 95%; graph
+valid pressure and calibrated air temperature. If failed, isolate sensor,
+scheduler, modem or decoder.
+Installed radio link Flight
+antenna/enclosure,
+receiver and loss
+handling
+At 500 m clear line of sight, receive at least 95% of 600 packets;
+repeat adverse orientations. If failed, ﬁx antenna/settings or improve
+ground antenna, then repeat.
+Frequency change Rule 14 and ﬁeld
+procedure
+Move both ends to a second authorised setting and recover valid
+packets within proposed 5 min; record occupied spectrum and
+procedure. If failed, add usable conﬁguration or revise reﬂash process.
+Stowed ﬁt / all-up mass Rules 1–3;
+projection/clearance
+Full ﬂight conﬁguration within 66 mm diameter, 115 mm height and
+300–350 g; include canopy conservatively in mass. If failed, change
+packaging or ballast and repeat recovery sizing.
+Representative
+endurance
+Rule 5; startup and
+shared power
+Operate all required systems for at least 3 h, followed by ﬂight and
+recovery modes; no brownout or lost primary scheduling. Include
+active-load segment. If failed, meter loads and revise capacity/load
+policy.
+Attachment / launch
+retention
+Rules 9 and 11 Proposed 60 N for 30 s on full recovery path without damage;
+separately assess 20 g retention in all relevant axes with post-test
+function checks. Static result is screening, not dynamic qualiﬁcation.
+If failed, reinforce and retest.
+Canopy at ﬂight mass Descent, deployment
+and reuse
+At least 3 supervised deployments; settled segments between 10 and
+15 m/s, target near 11 m/s, no entanglement; record uncertainty.
+Drop height/ﬁxture must allow settling. If failed, alter canopy and
+retest.
+Calibration / timing Thermal lag, pressure
+oﬀset, camera
+synchronisation
+Proposed NTC static error ≤ 0.5 ◦C over 0–30 ◦C; measure installed
+time response; pressure oﬀset ≤ 100 Pa vs reference; camera alignment
+≤ 0.5 ms. If failed, recalibrate, change mount or narrow claims.
+Pi and real imagery Runtime, acquisition,
+T1 and S1 feasibility
+Sustain 5 Hz capture; timestamp logs without unreported drops.
+Replay independent real imagery, report ﬁx delay and errors against
+T1. Compare winds against S1 only when suitable data exist. If failed,
+reduce workload; label oﬄine outcomes separately.
+Fault / ﬁeld handling Robustness, access
+and recovery
+Inject 100 malformed frames plus sequence gaps: next valid packet
+logged, no crash. Pi loss must not stop primary output; show battery
+replacement in ≤ 2 min and switch access. If failed, repair
+isolation/decoder/access and repeat.
+Drop-test method: use a supervisor-approved facility with exclusion zone and suﬃcient height or
+controlled descent length. Time a veriﬁed settled portion, not total fall time from 10 m: even free fall
+takes about 1.43 s over 10 m. Under the simple quadratic-drag model, reaching 95% of 11 m/s takes
+about 14.4 m; this calculation is a planning aid, not test-site approval.
+14 November 2026 | Anonymous team Main 7 / 8
+
+PAGE 9
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+6 Outreach
+We propose three complementary activities before the CDR: a hands-on mapping task, a live telemetry
+demonstration and a short public progress series. The aim is to explain how sensors become evidence,
+and how uncertainty changes engineering decisions. No event booking, audience ﬁgure or com-
+pleted outreach is veriﬁed in the project records. Dates, owners and reach below are planning
+targets. [G1, L1]
+Audience /
+channel
+Activity and reason Proposed
+timing / owner
+Younger pupils;
+classroom
+workshop
+“Find the landing site”: match cropped aerial/map images,
+then compare uncertain positions. Target 30 pupils; a physical
+matching activity makes GPS-denied navigation
+understandable.
+By 11 Dec 2026;
+Student 1 +
+Student 3
+School STEM
+audience;
+supervised
+demonstration
+Live temperature/pressure packets, graphs and a deliberately
+missing packet. Target 60 attendees; show why raw readings,
+calibration and reliable links matter. Use recorded data if
+hardware is not ready, clearly labelled.
+By 22 Jan 2027;
+Student 1 +
+Student 2
+Community /
+online;
+school-approved
+channels
+Three short updates on design, testing and lessons learned,
+including a concept sketch and labelled data. Target 100
+aggregate views, counted separately from attendance and not
+assumed to be unique people.
+Dec–Jan; ﬁnal
+post by 29 Jan
+2027; Student 1
+Evidence of impact
+For each activity, retain the booking conﬁrmation, date, anonymised attendance count or platform
+statistics, materials and two short feedback questions. Ask participants to explain one diﬀerence be-
+tween a simulation and a measurement, and identify one reason a terrain image may fail to match.
+Record what the team changes after feedback, rather than treating reach alone as impact.
+The Team Leader should approve channels and consent arrangements. Avoid identifying student names/-
+faces in the report and avoid publishing location information that is unnecessary for the activity. Use
+team-created concept diagrams or properly attributed imagery. If using maps or aerial photographs,
+record the provider, licence, acquisition date and any processing; no launch-site imagery licence is
+established by this draft.
+What must be completed before the PDR is submitted
+• Replace the proposed student allocation and skill matrix with real anonymised responsibilities,
+backup coverage and gaps.
+• Conﬁrm registration, team identiﬁer and whether the Team Leader has received a mandatory tem-
+plate or newer rubric; transfer this content if required.
+• Obtain actual dated prototype/build evidence, or state its absence explicitly. Never turn a modelled
+budget or host test into a physical result.
+• Review mechanical material/clearance, ground receiver, full ﬂight-cost ledger, support status and
+outreach bookings.
+• Have students check every claim, explain the mission and software, and complete historical source/AI
+attribution. The whole present draft is AI-assisted, including these diagrams.
+Draft readiness. The report is a preliminary engineering narrative and test plan. It is not yet a submission-
+ready statement of team ownership, physical construction, measured compliance or secured outreach. Remaining
+decisions have been exposed so that the team can replace them with evidence.
+14 November 2026 | Anonymous team Main 8 / 8
+
+PAGE 10
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+A Requirements-to-evidence matrix
+Source: 2026–27 Guidelines, requirements 1–14 (printed page 6). Descent wording distinguishes the rec-
+ommended range from the minimum. Status means evidence available here, not a compliance certiﬁcate.
+[G2]
+Rule Constraint Planned evidence and current gap
+1 66 mm diameter / 115 mm
+height; parachute exception;
+external top/bottom antenna at
+most 30 mm
+Full stowed gauge/CAD check. Internal antenna concept; no
+measured assembly or frozen enclosure. Probe/shield has no
+antenna exemption.
+2 No element extends beyond
+diameter before ejection
+Visual/gauge check including probe, shield, switch and stowed lines.
+No result.
+3 300–350 g; ballast below 300 g Calibrated scale, all-up conﬁguration list. Include parachute
+conservatively. 335 g is model expectation only.
+4 No explosives, pyrotechnics or
+hazardous materials
+Materials register, supplier safety documents where needed and
+supervisor review of battery/charging. Not yet complete.
+5 Battery-powered; systems on for
+3 continuous hours
+Logged representative load/endurance trial and startup voltage
+traces. 4.3 Wh scenario is a calculation only.
+6 Easily accessible battery Demonstrate replacement/recharge access in assembled
+conﬁguration; proposed replacement time at most 2 min. No result.
+7 Easily accessible master switch Show switch location and demonstrate assembled power isolation.
+No result.
+8 Reusable recovery; no motorised
+drone/paraglider conversion
+Passive canopy concept; repeat deployments, inspection and reuse
+trial. No canopy selected or tested.
+9 Parachute connection withstands
+50 N; strength tested
+Full attachment-path test, proposed 60 N / 30 s proof and
+inspection. No physical evidence.
+10 Around 10–15 m/s
+recommended; minimum 10 m/s
+Settled-speed measurements and uncertainty at ﬂight mass;
+proposed 11 m/s target. Provider may require a smaller canopy.
+11 Survive acceleration up to 20 g Agreed structural/retention test, dynamic limitations stated,
+before/after function check. 65.7 N static equivalent is not
+qualiﬁcation.
+12 Recovery not guaranteed Ground primary log, summary downlink, spare/backup plan and
+data-loss assessment. Full imagery remains recovery-dependent.
+13 Total ﬂight cost should not
+exceed £400; ground support
+excluded
+Complete ledger including supplied kit cost if used, optics,
+boards/assembly, mechanics, battery, tax/delivery accounting.
+Total unresolved.
+14 Function to change frequency;
+UK-compliant transmission
+Demonstrated reconﬁguration and matched receiver; organiser
+acceptance, channel/ERP/airtime checks. Current setting requires
+rebuild/reﬂash.
+Template and rubric. The new guidance controls structure and page limits. The May 2026 mark scheme
+still states an older 20-page limit; it is not treated as this season’s authoritative rubric. The separate template,
+if issued, must be checked with the Team Leader.
+14 November 2026 | Anonymous team Appendix A1 / A4
+
+PAGE 11
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+B Budgets and interface controls
+Calculated mass and energy / not measurements
+Quantity Recorded estimate Interpretation
+Typical component sum /
+expected mass
+324 g / 335 g Diﬀerent summaries of assumed mass
+inputs; not competing weighed values.
+Mass 90% model interval 320–351 g Model uncertainty; not conﬁdence from
+physical samples.
+Chance mass > 350 g 6% independent /
+15% correlated
+Structure assumptions strongly aﬀect
+exceedance risk.
+Battery nominal minimum 23.76 Wh 7.2 V × 3.3 Ah vendor input.
+Usable energy (best / typical /
+worst)
+23.1 / 19.6 / 14.8 Wh Assumed derating; capacity unmeasured.
+Idle-Pi wait + ﬂight + beacon 2.8 / 4.3 / 8.1 Wh 3 h wait and 1 h recovery beacon; not a 3 h
+full-processing bench run.
+Complete ﬂight cost Not established Do not replace full cost by an IC/module
+subtotal.
+[L2, L7; retained 11 October budget, not rerun for this report.]
+Interfaces which must stay consistent
+Interface Controlled baseline / veriﬁcation required
+STM32–Pi 230400 baud, 8N1, 3.3 V buﬀered UART; COBS + CRC-16/CCITT-FALSE. TIM2
+ticks at 1 MHz. Conﬁrm PL011 conﬁguration and reset handshake on hardware.
+IMU / camera time Cumulative integrals nominally sent at 100 Hz; camera capture target 5 Hz.
+STM32-captured trigger, divider to 1.8 V XTR; target alignment at most 0.5 ms.
+Radio packet 40 bytes at 1 Hz; sensor validity, counter/time, primary values, GNSS/TRN summary
+and one prediction. On-wire radio CRC plus application CRC; missing values must
+remain missing.
+Navigation data
+separation
+GNSS position/velocity held out of TRN and used only in independent
+reference/comparison branches. Common PPS permitted for timing. Preserve branch
+labels in logs/plots.
+POWER–MAIN–RF Separate POWER/MAIN selected allocation; RF carries GNSS/radio.
+Connector/return/enable mapping and actual CAD require reconciliation; old
+combined-board pin map is not automatic approval.
+Temperature excitation Selected self-heating ceiling at most 6%. Candidate ﬁrmware schedule: 8 Hz pairs,
+6256 µs reserved on-time per pair, 5.0048% calculated duty. Settling/cutoﬀ/response
+unmeasured.
+[L2, L4–L6, L8]
+Sensitivity of canopy sizing. With ﬁxed mass and area, v ∝ (ρCD )−1/2. A 20% reduction in actual CD
+raises the 11 m/s design speed to about 12.3 m/s; mass, air density, porosity and deployment behavior must
+therefore be measured or bounded. This is an analytical sensitivity example, not a prediction of the selected
+canopy.
+14 November 2026 | Anonymous team Appendix A2 / A4
+
+PAGE 12
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+C Software evidence and indicative code
+Retained evidence, checked against the implementation report The 29 October report cites the combined
+gate code/firmware/stm32/build/verification/20261029T065846Z-120b7a9d/. That generated directory
+was not present in this checkout at draft time; the following counts are reported results in the
+retained Markdown report, not newly inspected logs or newly run checks. Recover logs or rerun
+the appropriate gate before using the numbers as primary evidence. [L4, section 8]
+Recorded check Result / boundary
+C host / target object
+checks
+16 programs, 201 tests, 7,433,019 checks reported. Host models and
+compile checks, not ARM runtime execution.
+Full target image Linked Cortex-M4F ELF/binary reported; no ﬂashing or target
+execution veriﬁed.
+Python integration 305 tests plus 14 subtests reported, with Pi conﬁguration schema check.
+Synthetic ﬂight integration Five modeled scenarios, including resets, faults and timing wrap; not
+actual peripheral timing or physical ﬂight.
+Rendered-image bridge One ﬂat-map synthetic case reports maximum valid horizontal error
+0.775 m; does not prove real-terrain accuracy, probability or Pi
+throughput.
+Indicative ground decoder / proposed integration example
+The sketch uses the existing reference decoder and assumes a ground receiver has already framed a
+complete packet. It is newly written explanatory code, not the completed ground application;
+radio/controller I/O, sequence-gap tracking, bounded buﬀering and plotting remain to be integrated.
+[L8; AI use: Appendix D]
+from cansat.telemetry import PACKET_SIZE, decode
+import math
+def accept_packet(raw):
+if len(raw) != PACKET_SIZE:
+return None
+try:
+packet = decode(raw) # checks length, magic and CRC
+except ValueError:
+return None
+# Preserve missing values: never substitute a plausible number.
+valid_primary = (math.isfinite(packet.pressure_pa)
+and math.isfinite(packet.temperature_c))
+return packet, valid_primary
+The draft’s validation exercises a valid 40-byte packet and malformed length, identiﬁer and CRC cases
+against the local decoder. This only veriﬁes the small example and wire API; it does not validate
+the RF receiver, full software stack or primary mission. The result is recorded separately in the draft
+veriﬁcation record.
+Next evidence gate
+Bring up the assembled board and Pi together; capture temperature/pressure, camera-trigger and IMU
+timing traces; meter representative loads; demonstrate telemetry with the Pi unavailable; then run
+real-image replay and supervised ﬁeld tests. Retain precise build/conﬁguration revisions, instrument
+information and raw data. Historical test counts must not substitute for these tasks.
+14 November 2026 | Anonymous team Appendix A3 / A4
+
+PAGE 13
+CANSAT 2026–27 / PRELIMINARY DESIGN REVIEW PRELIMINARY DRAFT
+D References and AI-use register
+All sources were consulted on 14 November 2026 unless a diﬀerent historical date is stated. Local paths identify
+the current working-tree documents; HEAD alone does not contain every source. G1/G2 take precedence
+over older project rule descriptions.
+G1 ESERO-UK, Preliminary Design Review Report Guidance, Drive ﬁle added/modiﬁed 2 Nov 2026. PDR
+guidance.pdf. Five pages; six-section structure, anonymity, AI references and 8 + 10 page limits.
+G2 ESERO-UK, UK CanSat Competition Guidelines 2026–27, Drive copy modiﬁed 2 Nov 2026. 2026 CANSAT
+regs.pdf. Requirements p.6; deadlines, missions and report/template rules.
+R1 Ofcom, UK Interface Requirement IR2030, published 23 Oct 2026; IR2030/1/19, printed pp.13–14. Oﬃcial
+document. Band/airborne/ERP/duty conditions checked; article emissions not certiﬁed.
+L1 Local report plan, 2 Nov 2026: BOTS/PLANS/PDR_2026-27_PLAN.md; current context in BOTS/PLANS/
+STATUS.md and BOTS/PLANS/DECISIONS.md.
+L2 Current mission and hardware baseline, 13 Oct alignment plus later allocation/rules notes: wiki/mission/
+design_baseline.md.
+L3 Mission proposal, including T1–T4 and S1–S4: wiki/mission/trn_secondary_mission_proposal.md.
+Current navigation rationale; targets remain unproved.
+L4 Flight software implementation report, 28 Oct / 29 Oct cross-check: wiki/software/flight_software.md,
+especially sections 8–9. Reported evidence, not new target veriﬁcation.
+L5 wiki/hardware/board_bom_summary.md (22 Oct allocation, restart warning); wiki/hardware/flight_
+computer_bom.md; current pcb/ and cad/ ﬁlenames. No fabricated/assembled state inferred.
+L6 wiki/software/stm32_pi_link_protocol.md; code/cansat/link.py. Timing, framing, integrals and
+validity rules.
+L7 Mass, power and descent budget, retained 11 Oct model: wiki/hardware/mass_power_budget.md; imple-
+mentation sim/systems/budget.py. Assumptions and synthetic uncertainties, not measurements.
+L8 code/cansat/telemetry.py. Current 40-byte reference codec; do not confuse with the serial link’s 32-byte
+Nav payload.
+L9 wiki/regulations_2026-27_changes.md, 2 Nov; code/firmware/stm32/app/config.h. Current season
+comparison and compile-time radio setting.
+AI attribution / this entire preliminary report
+Tool / model Date used Scope and responsibility
+OpenAI Codex /
+GPT-6.1 Sol
+14 Nov 2026 Draft prose, structure, conceptual TikZ diagrams, calculations, code
+sketch, LaTeX and layout veriﬁcation. All report sections AI-assisted;
+students must verify and take ownership.
+OpenAI Codex /
+GPT-6 Luna
+14 Nov 2026 Read-only evidence investigation for software, budget and
+physical-build gaps; main drafter checked ﬁndings.
+Earlier project AI
+assistance
+Historical dates
+incomplete
+Existing proposal, code and simulations are AI-assisted in project
+records. This register is not a complete retrospective audit: add
+actual tools/dates before submission.
+No external component photographs or borrowed illustrations appear. New conceptual diagrams are attributed
+above. A separate issued template, imagery licences and historical AI/source dates still require conﬁrmation.
+Preliminary baseline: 702439e456775dc6e8673f02be7a0e1375dcf61a plus existing uncommitted local work; no
+hardware tests or costly simulation reruns were performed for this draft.
+14 November 2026 | Anonymous team Appendix A4 / A4

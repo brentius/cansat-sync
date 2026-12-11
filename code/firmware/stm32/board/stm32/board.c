@@ -82,6 +82,12 @@ static void radio_reset_pin(void *ctx,bool asserted)
 { (void)ctx; hal_gpio_write(HAL_GPIOC,7,!asserted); }
 static void radio_txen_pin(void *ctx,bool on)
 { (void)ctx; hal_gpio_write(HAL_GPIOD,2,false); hal_gpio_write(HAL_GPIOC,12,on); }
+/* RXEN on PD2 and DIO1 on PC9 (connection guide section 8). Each path clears
+ * the other enable first so the module's RF switch is never both ways. */
+static void radio_rxen_pin(void *ctx,bool on)
+{ (void)ctx; hal_gpio_write(HAL_GPIOC,12,false); hal_gpio_write(HAL_GPIOD,2,on); }
+static bool radio_dio1_pin(void *ctx)
+{ (void)ctx; return hal_gpio_read(HAL_GPIOC,9); }
 
 static bool excitation_is_on(void *ctx)
 { (void)ctx; return gate_active && !(HAL_TIM8->sr&HAL_BIT(3)); }
@@ -211,7 +217,8 @@ void board_init(void)
     drv_temp_init(&temp,(drv_i2c_t){&i2c_temp,hal_i2c_start,hal_i2c_result},
                   (drv_excitation_t){0,excitation,excitation_is_on});
     drv_flash_init(&flash,spi);
-    drv_radio_init(&radio,spi,(drv_radio_io_t){0,radio_busy_pin,radio_reset_pin,radio_txen_pin},board_tick());
+    drv_radio_init(&radio,spi,(drv_radio_io_t){0,radio_busy_pin,radio_reset_pin,radio_txen_pin,
+                                              radio_rxen_pin,radio_dio1_pin},board_tick());
     HAL_REG(0x40012304u)=HAL_BIT(23)|HAL_BIT(16); /* TSVREFE, ADC /4 */
     HAL_REG(0x4001200cu)=7u|(7u<<18)|(7u<<21);
     HAL_REG(0x4001202cu)=0; HAL_REG(0x40012008u)=1; adc_next=board_tick()+100u;
@@ -235,9 +242,11 @@ void board_watchdog_kick(void) { HAL_REG(0x40003000u)=0xaaaa; }
 void board_idle(void)
 {
     /* Acquisition bus phases and excitation must advance faster than 1 ms.
-     * Sleep only when interrupts/ticks can meet the next driver deadlines. */
+     * Sleep only when interrupts/ticks can meet the next driver deadlines.
+     * An RX window being opened (stages 1-3) also needs a poll every ~1 ms. */
     if(i2c_baro.state || i2c_temp.state || temp.state ||
-       (radio.transmitting && radio.tx_stage<5)) return;
+       (radio.transmitting && radio.tx_stage<5) ||
+       (radio.receiving && radio.rx_stage<4)) return;
     __asm__ volatile("wfi":::"memory");
 }
 void board_reboot(void)
@@ -350,6 +359,11 @@ bool board_radio_ok(void) { return radio.ok; }
 bool board_radio_send(const uint8_t *p,size_t n) { return drv_radio_send(&radio,p,n,board_tick()); }
 bool board_radio_busy(void) { return radio.transmitting || (radio.configured && !radio.ok); }
 uint32_t board_radio_tx_count(void) { return radio.tx_count; }
+bool board_radio_listen(uint32_t timeout_us) { return drv_radio_listen(&radio,timeout_us,board_tick()); }
+bool board_radio_receiving(void) { return radio.receiving; }
+size_t board_radio_recv(uint8_t *buf,size_t max,int8_t *rssi_dbm,int8_t *snr_q2)
+{ return drv_radio_recv(&radio,buf,max,rssi_dbm,snr_q2); }
+uint32_t board_radio_rx_crc_errors(void) { return radio.rx_crc_errors; }
 bool board_flash_ok(void) { return flash.ok; }
 uint32_t board_flash_size(void) { return flash.ok?0x1000000u:0; }
 bool board_flash_busy(void) { return flash.busy; }

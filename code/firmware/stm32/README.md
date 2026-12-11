@@ -1,11 +1,11 @@
 # STM32F405 candidate flight firmware
 
 The real application in `app/` runs against the register-level `board/stm32/`
-backend or the host `board/sitl/` backend. All 56 `board/board.h` functions have
+backend or the host `board/sitl/` backend. All 60 `board/board.h` functions have
 target implementations. This is build- and host-verified candidate software;
 there has been **no MCU execution, electrical measurement or flight qualification**.
 Primary references and assumptions are in [SOURCES.md](SOURCES.md). The package
-handoff is [fw-hal-report.md](../../../BOTS/PLANS/flight-work/fw-hal-report.md).
+handoff is `BOTS/PLANS/flight-work/fw-hal-report.md` (local record unavailable in this checkout).
 
 ## Build and checks
 
@@ -97,7 +97,9 @@ SPI faults disable the device rather than pretend data was stored. SX1262 setup
 is staged around BUSY/reset, calibration, TCXO, PA, modulation and IRQ checks.
 TX loads at most 16 payload bytes per poll, drives TXEN, and counts only TxDone.
 The fixed radio TX timeout is **5 s**; alternate long-airtime configurations
-require a timeout/policy review. Radio receive is outside `board.h`.
+require a timeout/policy review. Post-TX Slot R1 and Rule 14 trial receive windows
+drive RXEN (`PD2`), gate SPI IRQ polling on DIO1 (`PC9`), and read at most 15
+payload bytes per poll with mutually exclusive TXEN/RXEN control.
 
 Battery/MCU housekeeping uses ADC1 with VREFINT and factory calibration when
 valid, otherwise documented typical constants. Divider tolerance, die-temperature

@@ -1,6 +1,6 @@
 # First-fix acquisition Monte Carlo: the 36-scenario run of 11 October 2026
 
-SYNTHETIC. Written by `sim/nav/run_acquisition_mc.py --trials 48 --workers 5` (57 minutes, laptop on mains), 11,664 images in 36 scenarios. This is the run the tables in `wiki/acquisition_first_fix.md` sections 4 to 7 are taken from.
+SYNTHETIC. Written by `sim/nav/run_acquisition_mc.py --trials 48 --workers 5` (57 minutes, laptop on mains), 11,664 images in 36 scenarios. This is the run the tables in `wiki/studies/acquisition_first_fix.md` sections 4 to 7 are taken from.
 
 Code state: `code/cansat/coarse.py` as it stood **before the independent review's fixes**. Compared with the code now in the repository it:
 

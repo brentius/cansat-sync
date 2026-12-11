@@ -6,14 +6,14 @@ No vendor HAL or sensor-driver implementation was copied into this package.
 
 ## Local authority
 
-- [Connections](../../../wiki/flight_computer_connections.md): pin/net allocation,
+- [Connections](../../../wiki/hardware/flight_computer_connections.md): pin/net allocation,
   8 MHz crystal, 100k/47k battery divider, active-low PMOS and camera loopback.
-- [BOM](../../../wiki/flight_computer_bom.md) and
-  [baseline](../../../wiki/design_baseline.md): selected F405RG/BMI088/MS5611/
+- [BOM](../../../wiki/hardware/flight_computer_bom.md) and
+  [baseline](../../../wiki/mission/design_baseline.md): selected F405RG/BMI088/MS5611/
   ADS1115/W25Q128JV/E22/MAX-M10S and <=6% excitation goal.
-- [Interfaces](../../../BOTS/PLANS/2026-10-26-flight-software-interfaces.md),
-  [board.h](board/board.h), [protocol](../../../wiki/stm32_pi_link_protocol.md)
-  and [app decisions](../../../BOTS/PLANS/flight-work/fw-app-report.md) govern
+- `BOTS/PLANS/2026-10-26-flight-software-interfaces.md` (local record unavailable in this checkout),
+  [board.h](board/board.h), [protocol](../../../wiki/software/stm32_pi_link_protocol.md)
+  and `BOTS/PLANS/flight-work/fw-app-report.md` (local record unavailable in this checkout) govern
   the software seam. GNSS UBX configuration/compensation/navigation policy belongs
   to core/app, not these byte-transport drivers.
 

@@ -189,4 +189,157 @@ static void decoder_unknown_repeats_and_recovery(void)
     CS_CHECK_EQ_U(d.stats.short_frame,1); CS_CHECK_EQ_U(d.stats.faults,0);
 }
 
-CS_MAIN(rounding_and_na,nav_age_and_crc,queue_priority_and_overflow,cobs_capacity_and_encoder,async_analytic_motion,async_bracketing_counts_and_restart,imu_bad_samples_overflow_and_counts,decoder_unknown_repeats_and_recovery)
+static void radio_channel_grid(void)
+{
+    unsigned ch;
+    CS_CHECK_EQ_U(cs_radio_channel_hz(0), 869462500u);
+    CS_CHECK_EQ_U(cs_radio_channel_hz(CS_RADIO_DEFAULT_CH), 869525000u);
+    CS_CHECK_EQ_U(cs_radio_channel_hz(8), 869587500u);
+    CS_CHECK_EQ_U(cs_radio_channel_hz(CS_RADIO_CHANNELS), 0);
+    CS_CHECK_EQ_U(cs_radio_channel_hz(255), 0);
+    for (ch = 0; ch < CS_RADIO_CHANNELS; ch++)
+        CS_CHECK_EQ_U(cs_radio_freq_channel(cs_radio_channel_hz((uint8_t)ch)), ch);
+    CS_CHECK_EQ_U(cs_radio_freq_channel(869525001u), 255);
+    CS_CHECK_EQ_U(cs_radio_freq_channel(869462499u), 255);
+    CS_CHECK_EQ_U(cs_radio_freq_channel(869603125u), 255);
+    CS_CHECK_EQ_U(cs_radio_freq_channel(869600000u), 255);
+    CS_CHECK_EQ_U(cs_radio_freq_channel(0), 255);
+}
+
+static void cmd_codec_and_rejection(void)
+{
+    cs_cmd_t c, d; uint8_t b[16], bad[16]; uint16_t crc; size_t i;
+    memset(&c, 0, sizeof c); memset(&d, 0, sizeof d);
+    c.cmd_seq = 42; c.epoch_target = 7; c.opcode = CS_OP_SET_RADIO_STAGE;
+    c.cmd_flags = CS_CMD_REQ_REPLY | CS_CMD_PERSIST; c.token = 0x42;
+    c.arg[0] = 8; c.arg[1] = 7; c.arg[2] = 0xf7; c.arg[3] = 5;
+    CS_CHECK_EQ_U(cs_cmd_encode(b, CS_CMD_SIZE - 1u, &c), 0);
+    CS_CHECK_EQ_U(cs_cmd_encode(NULL, sizeof b, &c), 0);
+    CS_CHECK_EQ_U(cs_cmd_encode(b, sizeof b, NULL), 0);
+    CS_CHECK_EQ_U(cs_cmd_encode(b, sizeof b, &c), CS_CMD_SIZE);
+    CS_CHECK_EQ_U(b[0], CS_CMD_MAGIC);
+    CS_CHECK_EQ_U(b[1], 42); CS_CHECK_EQ_U(b[2], 7); CS_CHECK_EQ_U(b[3], 0x10);
+    CS_CHECK_EQ_U(b[4], 0x05); CS_CHECK_EQ_U(b[5], 0x42);
+    CS_CHECK_EQ_U(b[6], 8); CS_CHECK_EQ_U(b[7], 7); CS_CHECK_EQ_U(b[8], 0xf7); CS_CHECK_EQ_U(b[9], 5);
+    crc = cs_crc16(b, 10, 0xffff);
+    CS_CHECK_EQ_U(b[10], (uint8_t)crc); CS_CHECK_EQ_U(b[11], (uint8_t)(crc >> 8));
+    CS_CHECK(cs_cmd_decode(&d, b, CS_CMD_SIZE));
+    CS_CHECK_EQ_U(d.cmd_seq, c.cmd_seq); CS_CHECK_EQ_U(d.epoch_target, c.epoch_target);
+    CS_CHECK_EQ_U(d.opcode, c.opcode); CS_CHECK_EQ_U(d.cmd_flags, c.cmd_flags);
+    CS_CHECK_EQ_U(d.token, c.token); CS_CHECK_MEM(d.arg, c.arg, 4);
+    CS_CHECK(!cs_cmd_decode(NULL, b, CS_CMD_SIZE));
+    CS_CHECK(!cs_cmd_decode(&d, NULL, CS_CMD_SIZE));
+    CS_CHECK(!cs_cmd_decode(&d, b, CS_CMD_SIZE - 1u));
+    CS_CHECK(!cs_cmd_decode(&d, b, CS_CMD_SIZE + 1u));
+    for (i = 0; i < CS_CMD_SIZE; i++) {
+        memcpy(bad, b, CS_CMD_SIZE); bad[i] ^= 0x01;
+        CS_CHECK(!cs_cmd_decode(&d, bad, CS_CMD_SIZE));
+    }
+    memcpy(bad, b, CS_CMD_SIZE); bad[0] = CS_TELEMETRY_MAGIC;
+    crc = cs_crc16(bad, 10, 0xffff); bad[10] = (uint8_t)crc; bad[11] = (uint8_t)(crc >> 8);
+    CS_CHECK(!cs_cmd_decode(&d, bad, CS_CMD_SIZE));
+}
+
+static void reply_codec_and_rejection(void)
+{
+    cs_reply_t r, d; uint8_t b[24], bad[24]; uint16_t crc; size_t i;
+    cs_reply_init(&r);
+    CS_CHECK_EQ_U(r.status, CS_STATUS_OK);
+    CS_CHECK_EQ_U(r.token_reply, CS_TOKEN_XOR);
+    CS_CHECK_EQ(r.rx_rssi_dbm, -128); CS_CHECK_EQ(r.rx_snr_q2, -128);
+    CS_CHECK_EQ_U(r.page_id, 0); CS_CHECK_EQ_U(r.errsum, 0);
+    CS_CHECK_MEM(r.data, (const uint8_t[8]){0}, 8);
+    r.cmd_seq_echo = 42; r.epoch = 7; r.errsum = CS_ERR_DUTY_OVR | CS_ERR_SENSOR;
+    r.rx_rssi_dbm = -40; r.rx_snr_q2 = -12; r.page_id = CS_PAGE_SYS_HEALTH;
+    for (i = 0; i < 8; i++) r.data[i] = (uint8_t)(0xa0u + i);
+    CS_CHECK_EQ_U(cs_reply_encode(b, CS_REPLY_SIZE - 1u, &r), 0);
+    CS_CHECK_EQ_U(cs_reply_encode(NULL, sizeof b, &r), 0);
+    CS_CHECK_EQ_U(cs_reply_encode(b, sizeof b, NULL), 0);
+    CS_CHECK_EQ_U(cs_reply_encode(b, sizeof b, &r), CS_REPLY_SIZE);
+    CS_CHECK_EQ_U(b[0], CS_REPLY_MAGIC);
+    CS_CHECK_EQ_U(b[1], 42); CS_CHECK_EQ_U(b[2], 7); CS_CHECK_EQ_U(b[3], CS_STATUS_OK);
+    CS_CHECK_EQ_U(b[4], 0x50); CS_CHECK_EQ_U(b[5], CS_TOKEN_XOR);
+    CS_CHECK_EQ_U(b[6], 0xd8); CS_CHECK_EQ_U(b[7], 0xf4); CS_CHECK_EQ_U(b[8], 0);
+    CS_CHECK_MEM(b + 9, r.data, 8);
+    crc = cs_crc16(b, 17, 0xffff);
+    CS_CHECK_EQ_U(b[17], (uint8_t)crc); CS_CHECK_EQ_U(b[18], (uint8_t)(crc >> 8));
+    CS_CHECK(cs_reply_decode(&d, b, CS_REPLY_SIZE));
+    CS_CHECK_EQ_U(d.cmd_seq_echo, r.cmd_seq_echo); CS_CHECK_EQ_U(d.epoch, r.epoch);
+    CS_CHECK_EQ_U(d.status, r.status); CS_CHECK_EQ_U(d.errsum, r.errsum);
+    CS_CHECK_EQ_U(d.token_reply, r.token_reply); CS_CHECK_EQ(d.rx_rssi_dbm, -40);
+    CS_CHECK_EQ(d.rx_snr_q2, -12); CS_CHECK_EQ_U(d.page_id, r.page_id);
+    CS_CHECK_MEM(d.data, r.data, 8);
+    CS_CHECK(!cs_reply_decode(NULL, b, CS_REPLY_SIZE));
+    CS_CHECK(!cs_reply_decode(&d, NULL, CS_REPLY_SIZE));
+    CS_CHECK(!cs_reply_decode(&d, b, CS_REPLY_SIZE - 1u));
+    CS_CHECK(!cs_reply_decode(&d, b, CS_REPLY_SIZE + 1u));
+    for (i = 0; i < CS_REPLY_SIZE; i++) {
+        memcpy(bad, b, CS_REPLY_SIZE); bad[i] ^= 0x80;
+        CS_CHECK(!cs_reply_decode(&d, bad, CS_REPLY_SIZE));
+    }
+    memcpy(bad, b, CS_REPLY_SIZE); bad[0] = CS_TELEMETRY_MAGIC;
+    crc = cs_crc16(bad, 17, 0xffff); bad[17] = (uint8_t)crc; bad[18] = (uint8_t)(crc >> 8);
+    CS_CHECK(!cs_reply_decode(&d, bad, CS_REPLY_SIZE));
+}
+
+static void reply_page_packers(void)
+{
+    cs_reply_t r;
+    cs_reply_init(&r); r.status = CS_STATUS_STAGE_ARMED; r.cmd_seq_echo = 5;
+    cs_reply_pack_sys_health(&r, 0xabcd, 8300, 0x12345678u);
+    CS_CHECK_EQ_U(r.page_id, CS_PAGE_SYS_HEALTH);
+    CS_CHECK_EQ_U(r.data[0], 0xcd); CS_CHECK_EQ_U(r.data[1], 0xab);
+    CS_CHECK_EQ_U(r.data[2], 0x6c); CS_CHECK_EQ_U(r.data[3], 0x20);
+    CS_CHECK_EQ_U(r.data[4], 0x78); CS_CHECK_EQ_U(r.data[5], 0x56);
+    CS_CHECK_EQ_U(r.data[6], 0x34); CS_CHECK_EQ_U(r.data[7], 0x12);
+    CS_CHECK_EQ_U(r.status, CS_STATUS_STAGE_ARMED); CS_CHECK_EQ_U(r.cmd_seq_echo, 5);
+    CS_CHECK_EQ_U(r.token_reply, CS_TOKEN_XOR);
+    cs_reply_pack_link_stats(&r, 300, 7, 42, -5, 1234);
+    CS_CHECK_EQ_U(r.page_id, CS_PAGE_LINK_STATS);
+    CS_CHECK_EQ_U(r.data[0], 0x2c); CS_CHECK_EQ_U(r.data[1], 0x01);
+    CS_CHECK_EQ_U(r.data[2], 7); CS_CHECK_EQ_U(r.data[3], 0);
+    CS_CHECK_EQ_U(r.data[4], 42); CS_CHECK_EQ_U(r.data[5], 0xfb);
+    CS_CHECK_EQ_U(r.data[6], 0xd2); CS_CHECK_EQ_U(r.data[7], 0x04);
+    cs_reply_pack_radio_cfg(&r, 869525000u, CS_RADIO_DEFAULT_CH, 14, 99);
+    CS_CHECK_EQ_U(r.page_id, CS_PAGE_RADIO_CFG);
+    CS_CHECK_EQ_U(r.data[0], 0x08); CS_CHECK_EQ_U(r.data[1], 0xe6);
+    CS_CHECK_EQ_U(r.data[2], 0xd3); CS_CHECK_EQ_U(r.data[3], 0x33);
+    CS_CHECK_EQ_U(r.data[4], CS_RADIO_DEFAULT_CH); CS_CHECK_EQ_U(r.data[5], 14);
+    CS_CHECK_EQ_U(r.data[6], 99); CS_CHECK_EQ_U(r.data[7], 0);
+    cs_reply_pack_nav_comparison(&r, 1234, -2, -32768, 32767);
+    CS_CHECK_EQ_U(r.page_id, CS_PAGE_NAV_COMPARISON);
+    CS_CHECK_EQ_U(r.data[0], 0xd2); CS_CHECK_EQ_U(r.data[1], 0x04);
+    CS_CHECK_EQ_U(r.data[2], 0xfe); CS_CHECK_EQ_U(r.data[3], 0xff);
+    CS_CHECK_EQ_U(r.data[4], 0x00); CS_CHECK_EQ_U(r.data[5], 0x80);
+    CS_CHECK_EQ_U(r.data[6], 0xff); CS_CHECK_EQ_U(r.data[7], 0x7f);
+    cs_reply_pack_sys_health(NULL, 0, 0, 0);
+    cs_reply_pack_link_stats(NULL, 0, 0, 0, 0, 0);
+    cs_reply_pack_radio_cfg(NULL, 0, 0, 0, 0);
+    cs_reply_pack_nav_comparison(NULL, 0, 0, 0, 0);
+}
+
+static void misr_and_config_digest(void)
+{
+    static const uint8_t zeros[4] = {0};
+    static const uint8_t text[] = {'1','2','3','4','5','6','7','8','9'};
+    cs_config_digest_t a, b;
+    memset(&a, 0, sizeof a); memset(&b, 0, sizeof b);
+    CS_CHECK_EQ_U(cs_misr32(zeros, 0, 0xffffffffu), 0xffffffffu);
+    CS_CHECK_EQ_U(cs_misr32(text, 0, 0x12345678u), 0x12345678u);
+    CS_CHECK_EQ_U(cs_misr32(zeros, 1, 0u), 0u);
+    CS_CHECK_EQ_U(cs_misr32(text, sizeof text, 0xffffffffu), 0x0376e6e7u);
+    CS_CHECK_EQ_U(cs_misr32(NULL, 4, 0xdeadbeefu), 0xdeadbeefu);
+    a.frequency_hz = 869525000u; a.sf = 7; a.power_dbm = 14; a.epoch = 7;
+    a.last_cmd_seq = 2; a.baseline_cpa = 10132500u;
+    a.origin_lat = 515000000; a.origin_lon = -1250000; a.origin_h_mm = 35000;
+    a.trig_period_ms = 1000; a.trig_pulse_us = 486;
+    b = a;
+    CS_CHECK_EQ_U(cs_config_misr32(&a), cs_config_misr32(&b));
+    CS_CHECK_EQ_U(cs_config_misr32(NULL), 0xffffffffu);
+    b.trig_pulse_us = 487; CS_CHECK(cs_config_misr32(&a) != cs_config_misr32(&b));
+    b = a; b.power_dbm = -9; CS_CHECK(cs_config_misr32(&a) != cs_config_misr32(&b));
+    b = a; b.origin_lon = -1250001; CS_CHECK(cs_config_misr32(&a) != cs_config_misr32(&b));
+    b = a; b.frequency_hz = 869587500u; CS_CHECK(cs_config_misr32(&a) != cs_config_misr32(&b));
+}
+
+CS_MAIN(rounding_and_na,nav_age_and_crc,queue_priority_and_overflow,cobs_capacity_and_encoder,async_analytic_motion,async_bracketing_counts_and_restart,imu_bad_samples_overflow_and_counts,decoder_unknown_repeats_and_recovery,radio_channel_grid,cmd_codec_and_rejection,reply_codec_and_rejection,reply_page_packers,misr_and_config_digest)

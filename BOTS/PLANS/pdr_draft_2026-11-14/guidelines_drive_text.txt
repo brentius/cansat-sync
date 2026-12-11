@@ -1,0 +1,668 @@
+UK CanSat Competition
+Guidelines
+2026-272
+TABLE OF CONTENTS
+TABLE OF CONTENTS ..................................................................................................................................................2
+COMPETITION OVERVIEW...........................................................................................................................................3
+What is a CanSat?....................................................................................................................................................3
+Educational Value of the CanSat Project ..............................................................................................................3
+Timeline ......................................................................................................................................................................4
+Reports .......................................................................................................................................................................5
+CanSat Requirements and Constraints .................................................................................................................6
+CanSat Kits ................................................................................................................................................................7
+Industrial Cadets .......................................................................................................................................................7
+Finance.......................................................................................................................................................................8
+PHASE 1 - REGISTRATIONS........................................................................................................................................9
+Eligibility......................................................................................................................................................................9
+Responsibility For Leading the Team (CanSat Team Leader)...........................................................................9
+CanSat Team Leader Workshop ..........................................................................................................................10
+PHASE 2: DESIGN YOUR MISSION ..........................................................................................................................11
+Overview...................................................................................................................................................................11
+Primary Mission.......................................................................................................................................................11
+Secondary Mission..................................................................................................................................................11
+Preliminary Design Review (PDR)........................................................................................................................12
+PHASE 3: BUILD AND TEST YOUR CANSAT ........................................................................................................14
+Overview...................................................................................................................................................................14
+Critical Design Review (CDR)...............................................................................................................................14
+PHASE 4: REGIONAL LAUNCH EVENTS................................................................................................................15
+Overview...................................................................................................................................................................15
+Registration..............................................................................................................................................................15
+Events .......................................................................................................................................................................15
+PHASE 5: PREPARE FOR NATIONAL FINAL.........................................................................................................17
+Overview...................................................................................................................................................................17
+Selection of Finalists...............................................................................................................................................17
+Final Design Review...............................................................................................................................................17
+Presentations...........................................................................................................................................................18
+PHASE 6: COMPETE IN THE NATIONAL FINAL....................................................................................................19
+Overview...................................................................................................................................................................19
+National Final Programme.....................................................................................................................................19
+Evaluation and Scoring ..........................................................................................................................................20
+Awards......................................................................................................................................................................21
+PHASE 7: CELEBRATE YOUR SUCCESS...............................................................................................................223
+COMPETITION OVERVIEW
+The European Space Agency (ESA) endorses and supports a range of CanSat activities across its 
+Member States (including Canada, Slovenia and Malta), leading to a European learning and 
+celebration event for national winners in late June 2027. The CanSat project, aimed at secondary 
+school students, mainly addresses Engineering, Technology, Physics, and Programming. By offering 
+the practical experience of working on a small-scale space project, CanSat makes use of these 
+subjects in an interdisciplinary manner and promotes collaboration and teamwork. 
+The UK’s European Space Education Resources Office (ESERO-UK) organises the UK CanSat 
+Competition. The UK competition is open to teams from any school, college or community group in 
+the UK. The winner of the UK competition is invited to attend a European learning and celebration 
+event with the other winning national teams, hosted by the European Space Agency at ESTEC.
+What is a CanSat?
+A CanSat is a simulation of a real satellite, integrated within the volume and shape of a soft drink 
+can. The challenge for the students is to fit the major subsystems found in a satellite (such as power, 
+sensors and a communication system) into this minimal volume. In the UK competition the CanSat 
+is launched to an altitude of 300-400 metres by rocket to carry out scientific experiments designed 
+by the students, parachuting back to Earth to achieve a safe landing.
+Teams are assigned a primary mission of measuring air pressure and air temperature during the 
+CanSat's descent, with data being transmitted to the students' ground station. They are also tasked 
+with designing a secondary mission of their choosing. It can be based on other satellite missions, a 
+perceived need for scientific data for a specific project, a technology demonstration of a studentdesigned component, or any other mission that fits the CanSat’s capabilities.
+Educational Value of the CanSat Project
+CanSats offer a unique opportunity for students to have a practical experience of a real space project. 
+They are responsible for all aspects of the project: selecting the secondary mission objectives, 
+designing the CanSat, integrating the components, testing, preparing for launch and then analysing 
+and reporting the data. Throughout this process the students:
+• Learn by doing
+• Get acquainted with the inquiry-based methodology that is typical of real-life scientific and 
+technical professions
+• Acquire and/or reinforce fundamental Technology, Engineering, Physics, and Programming
+• Understand the importance of coordination and teamwork 
+• Enhance their communication skills.4
+Timeline
+Phase 1: Registrations
+Activity Date
+Registration opens 01 September 2026
+Deadline for registration for 2026-27 competition 02 October 2026
+CanSat Team Leader Workshop 27-28 October 2026
+Phase 2: Design Your Mission
+Activity Date
+Preliminary Design Review submission deadline 26 November 2026
+Preliminary Design Review feedback released w/c 14 December 2026
+Phase 3: Build and Test Your CanSat
+Activity Date
+Critical Design Review submission deadline 4 February 2027
+Critical Design Review feedback released w/c 22 February 2027
+Phase 4: Launch & Collect Data
+Activity Date
+Regional Launch Events March 2027
+National finalists notified w/c 1 March 2027
+Phase 5: Prepare for National Final
+Activity Date
+Final Design Review submission deadline 19 April 2027
+Phase 6: Compete in the National Final
+Activity Date
+National Final Launch Event 27-29 April 2027
+Phase 7: Celebrate Your Success
+Activity Date
+ESERO-UK to provide registration details to winning 
+team leader
+As soon as possible after the 
+National Final Launch Event
+European Learning and Celebration event 30 June - 2 July 20275
+Reports
+The UK CanSat Competition uses a staged assessment process. Teams are required to submit a 
+series of design review reports that demonstrate their understanding of the mission, project 
+management approach, engineering design decisions, testing activities, and overall development of 
+their CanSat. Reports are assessed by a panel of judges.
+The Preliminary Design Review (PDR) and Critical Design Review (CDR) are used to determine 
+which teams are invited to the National Final. Teams reaching the National Final will submit a Final 
+Design Review (FDR) and deliver a presentation to the judging panel, with these assessments 
+contributing to the selection of competition winners and award recipients.
+Please ensure you have read and understood the requirements for each stage. Reports must be 
+submitted by 23:59 on the deadline date and any submissions after this time may not be accepted. 
+Feedback will be provided by the CanSat judges on each report submitted.
+Report Deadline
+Preliminary Design Review - PDR 26 November 2026
+Critical Design Review - CDR 4 February 2027
+Final Design Review - FDR 19 April 2027
+Referencing and Originality
+A report should be the team’s own work and should not copy text verbatim from other sources 
+without referencing the source.
+Microprocessor and sensor retailers/manufacturers provide example code illustrating how to 
+connect and run. Use and adaptation of the code is permitted but must be referenced. Do not 
+assume that any code sourced from AI or the internet will work – Always test code before 
+inclusion in your reporting. Found code often becomes outdated because of sensor variations 
+and updates. After market sensors are common. Research compatibility of any generic 
+components. Similarly, variations in microprocessor can impact on component compatibility. 
+CanSat STL design and print files adapted from internet sources may be adapted and tested for 
+your project. This can be a useful method for rapid prototyping. Where such files are used, 
+reference the source as you would for code and AI use. Failure to reference sources may result in 
+that piece of evidence not being assessed.
+Use of Generative Artificial Intelligence in Reports
+If generative AI is used to write any aspect of your report, including code, it must be referenced to 
+acknowledge the source and date (e.g. name of AI tool, date used). If any aspect of the report is 
+found to contain unreferenced material generated by AI, the judges may be unable to mark this 
+section.
+Copying Text
+If there is text copied directly from an internet source, or any other source, in your report, please 
+reference with the author or website and date in the text to acknowledge the work of another. If any 6
+aspect of the report is found to have been copied from another source the judges may be unable to 
+mark this section.
+The report should be the team’s own work. If the report is found to have very similar text to another 
+CanSat report, then the judges may be unable to mark the affected sections.
+CanSat Requirements and Constraints
+The CanSat hardware and missions must be designed to the following requirements and 
+constraints: 
+1. All the components of the CanSat must fit inside a standard soda can (115 mm height and 
+66 mm diameter), with the exception of the parachute. An exemption can be made for radio 
+antennas and GPS antennas, which can be mounted externally (on the top or bottom of the 
+can, not on the sides), based on the design. Externally mounted antenna must not exceed 
+30 mm in length. CanSats outside of these dimensions will not fit into the rocket and will, 
+therefore, not be suitable for launch. 
+2. The antennas, transducers and other elements of the CanSat cannot extend beyond the 
+can’s diameter until it has left the launch vehicle.
+3. The mass of the CanSat must be between 300 g and 350 g. CanSats that are lighter must 
+take additional ballast with them to reach the 300 g mass limit required.
+4. Explosives, detonators, pyrotechnics and flammable or dangerous materials are strictly 
+forbidden. All materials used must be safe for the personnel, the equipment and the 
+environment. Material Safety Data Sheets (MSDS) will be requested in case of doubt.
+5. The CanSat must be powered by a battery. Optionally, you may include a solar panel to 
+provide additional power. This cannot replace the battery. It must be possible for the 
+systems to be switched on for three continuous hours. Consider the total power 
+requirements of the combined sensors, microprocessors and any additional components. 
+6. The battery must be easily accessible in case it has to be replaced or recharged in the field. 
+7. The CanSat must have an easily accessible master power switch.
+8. The CanSat should have a recovery system, such as a parachute, which is able to be 
+reused after launch. It is recommended to use bright coloured fabric, which will facilitate 
+recovery of the CanSat after landing. It is forbidden to convert the CanSat into a 
+motorised drone or motorised paraglider on ejection from the rocket.
+9. The parachute connection must be able to withstand up to 50N of force. The strength of the 
+parachute must be tested, to give confidence that the system will operate nominally. 
+10. A descent rate of around 10-15 ms-1 is recommended. At a minimum the descent speed 
+should be 10 ms-1 but please be aware that the launch provider may request that the 
+parachute is replaced by a smaller one. The launch provider checks all parachutes before 
+launch and will insist on replacement of incorrectly sized parachutes (spare parachutes are 
+provided at launches).
+11. The CanSat must be able to withstand an acceleration of up to 20g for rocket launch.
+12. The recovery of the CanSat is not guaranteed after the launch.
+13. The total budget of the CanSat should not exceed £400. This does not include ground 
+support equipment, such as laptops, power supplies, antennas. This includes the cost of 
+the basic boxed kit if provided to your school, college or community group, which 
+costs £50.
+14.The CanSat must have the function to alter the frequency. This is required to avoid cross 
+contamination of signal. On launch day your CanSat will be one of many transmitting at the 
+same time. The frequency of transmission has to be within UK regulations.7
+CanSat Kits
+For the 2026-27 competition, kits will not be provided, and teams will need to obtain their own 
+components. CanSat Team Leaders attending a workshop will still receive a kit as part of the 
+training. The components used in the CanSat Team Leader Workshop kits are:
+Item # per kit Notes
+Pico breadboard half size 1 For prototyping
+Raspberry Pi Pico headerless 
+(not soldered) 1
+One Raspberry Pi Pico is for the CanSat and one is for the 
+ground station.
+Raspberry Pi Pico with headers 
+pre-soldered 1
+One Raspberry Pi Pico is for the CanSat and one is for the 
+ground station.
+BMP280 Breakout - Temperature, 
+Pressure, Altitude Sensor 1
+Temperature, pressure and altitude sensor, capable of 
+providing all the data you need for the Primary Mission.
+RFM96W LoRa 433MHz 
+transceiver breakout 2
+This radio module is capable of transmitting data. One 
+transceiver is for the CanSat and one is for the ground 
+station.
+Micro USB to USB A 30 cm 1 To connect your Pico to a laptop or computer
+Dupont wire packs 40xMM 
+40xMF 40xFF 6 x M-M, M-F and F-F wires per kit
+Protoboard 1
+For prototyping and practicing soldering
+The protoboard needs to be compatible with Raspberry Pi 
+and small enough to fit inside your CanSat
+The above items are examples only and you do not have to use these components, others are 
+available. You may, for example, choose to use a different microprocessor environment such as 
+Arduino. Teams are free to research and select their own components as long as they are within 
+the guidelines. When selecting components, ensure they are compatible with each other and are 
+suited to the CanSat dimensions.
+Additional hardware will need to be purchased to meet the requirements of the secondary mission. 
+Teams are advised to research suitable options for their CanSat housing and access to a soldering 
+iron will be beneficial.
+Industrial Cadets
+CanSat 26-27 will be accredited by the Engineering Development Trust’s Industrial Cadets
+programme. Students attending a CanSat Regional Launch Event will be awarded the Industrial 
+Cadets Silver Award and those attending the CanSat National Final Launch Event will be awarded 
+the Industrial Cadets Gold Award (in addition to the silver award if they have attended a regional 
+launch).8
+The Industrial Cadets Silver Award is currently an e-certificate that will be provided after the 
+regional launches have concluded, by the end of May 2027. The Industrial Cadets Gold Award is 
+currently a printed certificate that will be presented to students at the national final in April 2027.
+Finance
+This section outlines the expectations as to ownership of costs for the competition. This is for 
+guidance only and does not constitute an agreement between ESERO-UK and any third party.
+ESERO-UK will pay for:
+• Catering and accommodation for the duration of the CanSat Team Leader workshop (if face 
+to face)
+• Accommodation and catering for the 3 days of the CanSat National Final Launch Event for 
+up to two educators or other responsible adults and six students
+• The cost of an ESERO-UK CanSat kit made available to CanSat Team Leaders who attend 
+a workshop
+The school/college/community group or sponsors will pay for:
+• Transport to and from both the CanSat Regional Launch Event and the CanSat National 
+Final Launch Event (if applicable)
+• Any additional electronic equipment required for the secondary mission or ground support, 
+or the cost of any replacement parts in the CanSat kit
+• Any costs of cover for teaching
+• Any other costs incurred by the team not specified above
+Subsidies will be available for schools, colleges and community groups to help cover the 
+costs associated with attending a Regional Launch Event and/or the National Final Launch 
+Event. The value of these subsidies is yet to be confirmed for 2026-27. 
+Note: The subsidy amount will vary per team for schools/colleges/community groups with multiple 
+participating teams.9
+PHASE 1 - REGISTRATIONS
+An announcement of opportunity is published on the ESERO-UK website here, with information 
+about the competition and how to register a team. 
+Eligibility
+• The UK CanSat competition is open to teams from any school, college or community group 
+in the UK only
+• Each team must comprise of between 3 and 6 students, assisted by a teacher or tutor
+• Multiple teams can be registered from a school, college or community group
+• Students must be aged 14 to 19
+• Team members must be enrolled as full-time students (this includes home-schooled students; or members of a club who are full-time students)
+• At least 50% of the students included in a team must be nationals of an ESA Member State 
+or Associate State (a full list of Member States & Associate States can be found here) 
+• A completed registration form must be submitted to ESERO-UK by the given deadline for 
+each team taking part. Applications can be made via the link on the webpage here
+• Students can compete in CanSat more than once, as long as they have not previously been 
+in a national winning team
+• If a student has been part of a national winning team, they may compete in CanSat more 
+than once as long as all other team members have not been part of a national winning team
+Please ensure that all the eligibility criteria are met.
+Responsibility For Leading the Team (CanSat Team Leader)
+The teacher, educator or other responsible adult who registered the team will be the CanSat 
+Team Leader for the entirety of the competition. The organisers of the competition will not 
+be able to communicate directly with students and can only communicate with the 
+registered CanSat Team Leader.
+The CanSat Team Leader is responsible for monitoring the team’s technical progress, available to 
+offer help and advice, and acting as the point-of-contact between the organisers and the student 
+team. The CanSat Team Leader is highly encouraged to attend an introductory workshop (if they 
+have not already done so) and they, or a suitable alternative approved by the organisers, must 
+accompany the team when attending any event as part of the CanSat competition.
+As you progress through the phases, there are deadlines which cannot be missed. As part of your 
+planning strategy, it is strongly suggested that the Team Leader is aware of the timelines and the 
+plan. Consider using digital calendar tools to set reminders of approaching deadlines.
+It is strongly recommended that the team also have a mentor within a university or industry to 
+assist in their project. CanSat Team Leaders can find a mentor through the STEM Ambassador 
+Programme, by submitting a request for an ambassador here. Alternatively, teams can find their 
+own mentors outside of the STEM Ambassadors programme (the mentors are welcome to sign up 
+to become a STEM Ambassador if they wish by registering here). As part of the planning process 
+you may identify that there are areas where more than one mentor would be useful, for example 
+coding for the missions and materials engineering for the CanSat body require different sets of 
+skills.10
+CanSat Team Leader Workshop
+Before students start work on their projects, a 2-day CanSat Team Leader workshop will be held to 
+introduce the CanSat concept, demonstrate how the hardware and software works and give 
+CanSat Team Leaders the opportunity to build their own CanSat. The workshop will take place 27-
+28 October 2026 at the National STEM Learning Centre in York.
+Please note that this workshop is not for students and is only designed for CanSat Team 
+Leaders who have not previously taken part in the CanSat competition.
+It is not necessary to attend a workshop to participate in CanSat and, if a CanSat Team Leader has 
+participated before, it is not necessary to repeat the workshop.
+Allocation of workshop places is on a first come first serve basis. Demand for places is usually 
+oversubscribed. Early application is recommended.
+The CanSat Team Leader workshop will consist of:
+Day 1: Python programming constructs and Raspberry Pi Pico training.
+Day 2: An overview of the CanSat competition and the chance to build your own basic CanSat kit. 
+On this day you will be provided with all the skills and tools necessary to build and program a 
+CanSat and carry out the primary mission objectives. You will work in teams to transmit data to one 
+another and come away with the confidence to lead your team through their own CanSat project.
+CanSat Team Leaders attending a workshop will receive a CanSat Kit as part of the training. Team 
+Leaders will require the use of their own laptops. As you will be accessing the internet and 
+programming away from your site, please check that your laptop settings do not have site and 
+administrative restrictions which will prevent full participation.11
+PHASE 2: DESIGN YOUR MISSION
+Overview
+Under the supervision of their CanSat Team Leader/mentor, all the teams participating in CanSat 
+will carry out technical work on their CanSats, applying the procedures used in the typical lifecycle 
+of a real space project, which are: 
+• Selection of mission objectives
+• Definition of requirements
+• Design of hardware and software
+• One or more reviews of the design (leading to design refinement)
+• Integration and testing
+• Launch and operations
+• Data analysis and reporting of results
+During this phase, teams design their CanSat mission, define system requirements, and develop 
+their initial hardware and software concepts. Teams will prepare and submit a Preliminary Design 
+Review (PDR) report outlining their mission objectives, design approach, and project plans.
+Primary Mission
+The team must build a CanSat and program it to accomplish the following compulsory primary 
+mission: 
+After release and during descent, the CanSat shall measure the following parameters and
+transmit the data as telemetry once every second to the ground station:
+• Air temperature 
+• Air Pressure
+It must be possible for the team to analyse the data obtained (for example, make a calculation of 
+altitude) and display it in graphs (for example, altitude vs. time and temperature vs. altitude). When 
+considering the approach to be taken, ask questions such as “What practical, scientific purpose 
+could this serve?”, “Who would benefit?”, “How might this assist in the development of future 
+projects?”. This applies particularly to the CDR and FDR report stages where you are required to 
+demonstrate the system operations.
+Secondary Mission
+The secondary mission must be selected by the team. It can be based on other satellite missions, a 
+perceived need for scientific data for a specific project, a technology demonstration for a studentdesigned component, or any other mission that would fit the CanSat’s capabilities. 
+Teams should brainstorm their mission objectives, ideas and constraints to try to define their 
+mission. The student teams are free to design a mission of their choice which demonstrates 
+scientific, technological or innovative value. Teams must keep in mind the limitations and 
+requirements of the CanSat mission and consider the feasibility (both technical and administrative 
+in terms of time and budget) of their chosen mission.
+Some example secondary missions: 
+1. Advanced telemetry12
+After release and during descent, the CanSat measures and transmits additional telemetry 
+to that required for the primary mission, for example: 
+a. Acceleration 
+b. GPS location 
+c. Radiation levels 
+2. Telecommand
+During descent, commands are sent from the ground to the CanSat to perform an action, 
+such as switching a sensor on and off, changing the frequency of measurements, etc. 
+3. Targeted landing
+The CanSat navigates autonomously with a control mechanism such as a parafoil. The 
+objective is for the CanSat to land as close as possible to a fixed target point on the ground 
+after it has been released from the rocket. This mission is an advanced 
+telemetry/telecommand mission - navigation data is exchanged between the CanSat and a 
+ground station throughout the descent. DO NOT use a motorised method of descent e.g. 
+turning the CanSat into a drone or motorised paraglider. The launch provider may 
+deem such CanSats to be unsafe and will refuse to clear them for launch.
+4. Landing system
+For this mission, an alternative safe landing system for the CanSat would be deployed, 
+such as a bespoke parachute, landing struts or legs. However, please note that anything 
+that may inflate inside the airframe is not acceptable due to the chance of it jamming in the 
+rocket.
+5. Planetary probe
+The CanSat simulates an exploration flight to a new planet, taking measurements on the 
+ground after landing. Teams should define their exploration mission and identify the 
+parameters necessary to accomplish.
+Preliminary Design Review (PDR)
+The Preliminary Design Review (PDR) report outlines the team's proposed mission and initial 
+design. The purpose of the report is for teams to provide an overview of what they intend to do. It 
+should demonstrate that the mission concept is feasible and that the team has a clear plan for 
+developing and testing their CanSat.
+The PDR is split into six main areas: 
+1. Team Roles and Missions
+2. Software Design
+3. Project Planning
+4. Design: mechanical, electrical, landing and recovery, ground support
+5. Testing
+6. Outreach13
+The report must be no longer than 8 pages in length, excluding cover, with 10 pages allowed for 
+appendices. The appendices are a useful place in which to include detail that supports your ideas, 
+for example initial coding outlines. 
+A report template for the PDR will be provided to all Team Leaders. Please only use this format to 
+submit your report. Other formats and/or reports that do not follow the template may be rejected. 
+Detailed guidance on the content and structure of the PDR report will also be provided to Team 
+Leaders. 
+The report must be submitted by 23:59 on the deadline date and any submissions after this time 
+may not be accepted.14
+PHASE 3: BUILD AND TEST YOUR CANSAT
+Overview
+During this phase, teams build, integrate, and test their CanSat to ensure it can successfully 
+complete both the primary and secondary mission objectives. Teams refine their hardware and 
+software, carry out functional testing, troubleshoot any issues, and verify that all systems perform 
+as intended. The phase concludes with the submission of a Critical Design Review (CDR) report, 
+which demonstrates that the CanSat has been fully developed, tested, and is ready for the 
+Regional Launch Event.
+Critical Design Review (CDR)
+The Critical Design Review (CDR) is a detailed assessment of the team's completed CanSat 
+design and testing activities. It provides evidence that the CanSat has been built, integrated, and 
+tested successfully, and demonstrates that the team is prepared to safely operate their CanSat 
+during the competition launch events. The CDR should clearly communicate the progress made 
+since the Preliminary Design Review (PDR).
+As part of the CDR, teams will be required to submit both a written report and a video. The 
+report should focus on design rationale, key engineering decisions, test results, and analysis. The 
+video should focus on the physical CanSat build, testing activities, and evidence that the CanSat 
+functions as intended.
+The CDR is split into six main areas across the written report and the video:
+1. Team Roles and Missions – report
+2. Software Design – report
+3. Project Planning – report
+4. Design: mechanical, electrical, landing and recovery, ground support – report and video
+5. Testing – report and video
+6. Outreach – report
+The report must be no longer than 20 pages in length, excluding cover, with 15 pages allowed for 
+appendices. The video must not exceed 2 minutes in length.
+A report template for the CDR will be provided to all Team Leaders. Please only use this format to 
+submit your report. Other formats and/or reports that do not follow the template may be rejected. 
+Detailed guidance on the required content and format for both the CDR report and video 
+submission will be provided to Team Leaders in separate guidance documents. 
+The report and video must be submitted by 23:59 on the deadline date. Any submissions after this 
+time may not be accepted.15
+PHASE 4: REGIONAL LAUNCH EVENTS
+Overview
+The highlight of the competition is the Regional Launch Events. These events will be held 
+throughout March 2027 (exact dates to be confirmed to registered participants later) at several 
+locations across the UK. A Regional Launch Event comprises of one day, where teams will have 
+the opportunity to launch their CanSats on small rockets to a height of around 300-400m.
+Registration
+The Regional Launch Events are not competitive. Every team is encouraged to attend a launch, 
+even if their CanSat is not finished. The only requirements for attending a launch are as follows:
+• Your team/teams must have submitted a Preliminary Design Review
+• Your team/teams must have a CanSat which is fit to launch by rocket 
+Please note, however, there are a limited number of places available at each launch and if a 
+regional event is over-subscribed, ESERO-UK will limit attendance to those teams that have 
+progressed furthest with their CanSat projects. 
+If your school, college or community group is entering multiple teams, please note that we limit the 
+number of teams to 3 per school/college/community group and each school/college/community 
+group can only attend one regional launch event. Therefore, if your school/college/community 
+group has entered multiple teams, they must all attend the same regional launch event. We are 
+only able to accommodate CanSat Team Leaders/group leaders and the 3 – 6 students in each 
+CanSat team at regional launches, as facilities are very limited.
+Events
+The Regional Launch Events are not used to choose teams for the National Final Launch Event; 
+they are an opportunity for teams to have a go at launching their CanSat. This is an ideal 
+opportunity to see how your ideas translate into working prototypes, debug and test and will 
+provide a way to build in practical engineering ideas. It will be a valuable part of the test campaign 
+for a team’s CanSat. 
+Teams should have their CanSats flight ready upon arrival at the launch site. There will be time 
+for final launch readiness checks but any integration or test of the CanSat must have been carried 
+out beforehand. On launch days there will be prep area for teams to make last minute adjustments 
+to their CanSats but we ask that as much preparation is done before arrival to ensure that the day 
+runs smoothly and that every team can launch their CanSat. Ensure you have a back-up plan for 
+essential components.
+Launches are weather-dependent, and the UK weather can be very unsettled in springtime, 
+therefore launches cannot be guaranteed. Around 3-4 days prior to the launch, the launch provider 
+will be able to confirm whether launches will be able to take place on a given date. This will be 
+communicated to the teams as soon as possible prior to their launch day. It is up to the CanSat 
+Team Leader to decide whether their team should attend or cancel given the chances of a launch.
+Launches are also dependent on the CanSat passing the safety check from the launch provider. If 
+the launch provider deems the CanSat unsafe or the CanSat does not have the dimensions to fit 
+into the rocket, then it may not be able to launch. Please ensure you have reviewed the CanSat 16
+requirements. The launch provider does carry spare parachutes and limited spares relating to 
+CanSat construction. However, they cannot provide any electronics spares.
+At launches your team will need to provide the frequency they are using for transmission. The 
+frequency of transmission must be within UK regulations.
+Please note that at Regional Launch Events, the launch provider and ESERO-UK staff 
+cannot supervise students. The CanSat Team Leader, or a suitable alternative approved by 
+the organisers, must accompany the team and should supervise their students at all times. 
+Booking a place at a Regional Launch Event does not guarantee that team(s) will be able to 
+launch on the day. The launch provider will make the decision on whether a launch can go 
+ahead, and their decision is final.17
+PHASE 5: PREPARE FOR NATIONAL FINAL
+Overview
+Teams selected as finalists will enter the final preparation phase, where they will refine their 
+CanSat design, complete final testing, and prepare for the National Final event. During this stage, 
+teams will submit a Final Design Review (FDR) report and prepare a presentation that showcases 
+their mission objectives, design journey, testing outcomes, lessons learned, and final CanSat 
+solution.
+Selection of Finalists
+To ensure fair representation from across the UK at the CanSat National Final, teams will be 
+grouped according to their region. A proportion of National Final places will be allocated to each 
+regional group, and teams will be ranked using their Preliminary Design Review and Critical Design 
+Review scores. The highest-scoring teams within each regional group will be invited to attend the 
+National Final.
+Final Design Review
+The Final Design Review (FDR) is only required to be completed by those teams selected for 
+the national final. Other teams are welcome to write their own FDR, but this will not be marked by 
+the judges.
+The FDR provides teams with an opportunity to present their completed CanSat design and 
+demonstrate how their mission objectives have been achieved. The report should summarise the 
+final CanSat system, key design decisions, testing and validation activities, flight readiness, and 
+any improvements made following the CDR. It is essential that teams make clear any changes 
+made between the PDR, CDR and FDR. Teams should also reflect on the challenges encountered, 
+lessons learned throughout the project, and the outcomes of their mission.
+The FDR is split into eight main areas: 
+1. Team Roles and Missions
+2. Software Design
+3. Project Planning
+4. Design: mechanical, electrical, landing and recovery, ground support
+5. Testing
+6. Outreach
+7. Launch day preparation
+8. Lessons learned
+The report must be no longer than 30 pages in length, excluding cover, with 15 pages allowed for 
+appendices.
+A report template for the FDR will be provided to all Team Leaders. Please only use this format to 
+submit your report. Other formats and/or reports that do not follow the template may be rejected. 
+Detailed guidance on the content and structure of the FDR report will also be provided to Team 
+Leaders. 18
+The report must be submitted by 23:59 on the deadline date. Any submissions after this time may 
+not be accepted.
+Presentations
+As part of the CanSat National Final, teams will deliver a presentation to a panel of judges outlining 
+their CanSat project and mission journey. The presentation should provide an overview of the 
+team's mission objectives, design and development process, testing activities, flight results, key 
+achievements, challenges encountered, and lessons learned throughout the competition. Teams 
+should demonstrate how their CanSat met the competition requirements and communicate the 
+technical and practical outcomes of their mission.
+Data collected during the final launch event will be added to the presentation. However, you will 
+benefit from preparing as much of the presentation in advance as possible. 
+The presentations do not need to be submitted in advance but as there is limited time available at 
+the final it is advisable to prepare early. Expect to present for 7-8 minutes with 3 minutes of 
+questions following your delivery. As part of the judging process, your team will be assessed on the 
+quality of delivery and organisation of the final presentation, including responding to questions.
+The preparation of your presentation should include:
+• Team roles
+• Primary and secondary mission objectives and success criteria
+• Technical solutions, including problems and how they were solved
+• Mechanical drawings of the CanSat and functional block diagrams for their electronics
+• Launch results and analyses with reference back to the mission objectives 
+• Main challenges and highlights
+• Skills and lessons learned
+• Summary of outreach
+Before the launch event, agree the order of your presentation and decide which team members will 
+deliver each section. All team members are expected to participate in the presentation. Practice 
+your presentation as a team, ideally in front of an audience, and prepare for potential questions. 
+The judges will ask focused questions to help them understand your design decisions, technical 
+work, and mission objectives.
+The FDR report, together with the team's presentation at the National Final, will form part of the 
+final judging process used to determine competition winners and award recipients.19
+PHASE 6: COMPETE IN THE NATIONAL FINAL
+Overview
+Teams selected as finalists will attend the CanSat National Final, where they will demonstrate their 
+achievements and compete against the highest-performing teams from across the UK. During the 
+event, teams will launch their CanSat, present their CanSat project to a panel of judges and 
+showcase the outcomes of their mission, including the design, development, testing, and 
+performance of their CanSat.
+The National Final provides an opportunity for teams to celebrate their accomplishments, learn 
+from other participants, and engage with industry and space sector professionals. Teams will be 
+assessed using their Final Design Review (FDR) report and National Final presentation, with 
+awards presented on the final day.
+National Final Programme
+A typical programme for the CanSat National Final is:
+Day 1: Arrival and Technical Inspections
+• Teams arrive and register for the National Final.
+• Technical inspections are carried out to ensure all CanSats meet the competition 
+requirements and are safe and ready for launch.
+Day 2: Launch Day
+• Teams travel to the launch site and prepare their CanSats for flight.
+• CanSats are launched
+• Following recovery, teams analyse their flight data and assess the performance of their 
+CanSat and mission.
+Day 3: Presentations Judging and Awards
+• Teams deliver their presentations to the judging panel, showcasing their mission, design, 
+testing, and results.
+• Judges review each team's presentations. 
+• The event concludes with an awards ceremony where winners are announced and teams 
+celebrate their achievements.
+Please note that the exact programme may vary and will be confirmed to finalists before the 
+National Final event.
+At the National Final it is expected that teams’ CanSats will be in a state of readiness prior to arrival 
+on Day 1 and that only final checks and adjustments need to be made. 
+On the launch day it is expected that teams will arrive with their CanSats ready to launch, to 
+maximise the launch window. Weather in April can be unpredictable, and, on the day, there may 
+only be a narrow launch window and no further opportunity to launch thereafter.20
+Evaluation and Scoring
+Winning teams will be decided on by a judging panel appointed by ESERO-UK, comprised of 
+CanSat experts, education experts, engineers and scientists who will evaluate the teams’ 
+performances. The jury members will score the teams and announce the results from their scoring 
+on the final day of the National Final.
+The FDR report, together with the team's presentation at the National Final, will form part of the 
+final judging process used to determine competition winners and award recipients. The following 
+items will be considered: 
+1. Technical achievement 
+The Jury will consider how the teams obtained the results, how reliable and robust the CanSat was, 
+and how the CanSat performed. Innovative aspects of the project will be judged (e.g. the tools 
+selected and the hardware/software used). The aspects evaluated will be:
+• Mission’s technical complexity: The CanSat’s technical level, understanding of the technical 
+concepts and the originality of the engineering aspects of the mission
+• Performance of the Primary mission: The CanSat’s technical performance in terms of deployment and data collection for the Primary Mission
+• Performance of the Secondary mission: The CanSat’s technical performance in terms of deployment and data collection for the Secondary Mission.
+If the CanSat did not succeed in accomplishing the missions but the team is able to explain the 
+reasons why and suggest improvements, it will be also considered positively. 
+2. Scientific value 
+The scientific value of the teams’ missions and the teams’ scientific skills will be evaluated. This 
+includes the scientific relevance of the mission, the quality of the technical reporting (both written 
+and oral) and the team’s scientific understanding that will be assessed from the team’s ability to 
+analyse and interpret results appropriately. 
+The aspects evaluated will be: 
+• Scientific relevance: assessment of whether measurements are done with a clear and wellfounded scientific purpose, the extent to which the CanSat is used in an original way and if 
+the data collection is appropriate for reaching the objective
+• Scientific understanding: level of understanding of the scientific principles that underlie the 
+project
+• Technical reporting: ability to summarise with clarity and provide a readable reporting, the 
+proper labelling of the graphs and use of the correct units and the ability to present scientifically sound data and interpretations during the National Final Launch Event.
+3. Professional competencies
+The jury will assess how well the team worked together on the assignment, the distribution of tasks, 
+the planning and execution of the project and the team’s success in obtaining the necessary 
+funding, support and advice. The aspects evaluated will be:
+• Teamwork: collaborative effort of the team to complete the tasks in the most effective and 
+efficient way.
+• Adaptability: attitude towards continual improvement and ability to adapt to new conditions.21
+• Communication: oral presentation skills, the ability to provide a captivating presentation involving confident speaking skills and a visually appealing presentation.
+4. Outreach 
+The team will be scored on how well the project was communicated to the school/college and the 
+local community, taking into account any webpages, blogs, presentations, promotional materials, 
+media coverage, etc. 
+Awards
+The award scheme is designed to acknowledge teams’ strengths in as fair a way as possible. The 
+awards will be made according to the following categories:
+• National Winner: awarded to the team with the best overall score
+• Highest Technical Achievement: awarded to the team with the best score in the ‘Technical 
+achievement’ field
+• Outstanding Science Mission: awarded to the team with the best score in the ‘Scientific 
+value’ field
+• Most Professional Team: awarded to the team with the best score in the ‘Professional 
+competencies’ field
+• Best Outreach prize: awarded to the team with the best score in the ‘Outreach’ field
+The following rules will also apply: 
+• A team can’t receive more than one award
+• The National Winner award will always be awarded to the team with the highest overall 
+score
+• If a team is ranked the highest in several categories, priority will be given to Outstanding 
+Science Mission and Highest Technical Achievement. Where a team is ranked the highest 
+both in the Scientific value and Technical Achievement fields, the prize awarded will be for 
+the category in which the team has the highest score, ahead of the 2nd ranked team in that 
+field
+• To be eligible for their award, the team must be present at the awards ceremony on Day 3 
+of the final or have let the ESERO-UK team know, in advance, that they will be leaving 
+before the awards ceremony.22
+PHASE 7: CELEBRATE YOUR SUCCESS
+The team that wins the UK CanSat National final will be invited to attend a CanSat Space 
+Engineering Summit event at the ESTEC site in the Netherlands. The event will take place in late 
+June / early July 2027.
+The event celebrates the achievements of the teams and to gives teams the experience of the dayto-day life of an engineer working at ESA. 
+During the event you will:
+• Explore ESA facilities
+• Hear first-hand from space experts
+• Present your work to a panel of experts
+• Undertake social and space themed activities
+• Take part in hands-on workshops
+• Network with other winning teams from an international cohort
+There are eligibility conditions for the ESA event which will be published nearer the time on the 
+ESA CanSat website. Further information regarding the ESA event will be provided to the winner of 
+the UK CanSat National Final.

@@ -1,0 +1,677 @@
+% Preliminary draft; sources and evidence boundary recorded in Appendix F.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=19mm,top=21mm,bottom=20mm,headheight=14pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,booktabs,tabularx,array,enumitem,amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{titlesec,fancyhdr,caption,listings,etoolbox}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{153745}
+\definecolor{teal}{HTML}{087E8B}
+\definecolor{pale}{HTML}{EDF5F5}
+\definecolor{muted}{HTML}{53656C}
+\definecolor{amber}{HTML}{8C5A14}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={CanSat 2026--27 Preliminary Design Review - preliminary draft},
+ pdfauthor={Anonymous CanSat team},pdfsubject={Internal preliminary draft, 14 November 2026}}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.17}
+\BeforeBeginEnvironment{tabularx}{\par\noindent}
+\AfterEndEnvironment{tabularx}{\par}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{teal}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{0pt}{9pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}CANSAT 2026--27 / PRELIMINARY DESIGN REVIEW}
+\fancyhead[R]{\small\sffamily\color{amber}PRELIMINARY DRAFT}
+\fancyfoot[L]{\footnotesize\sffamily 14 November 2026 \quad | \quad Anonymous team}
+\fancyfoot[R]{\footnotesize\sffamily Main \thepage\ / 8}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\src}[1]{{\small\color{muted}[#1]}}
+\newcommand{\note}[2]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{#1} #2}}\par\smallskip}
+\newcommand{\tagline}[1]{{\small\sffamily\color{teal}\textbf{#1}}}
+\newcommand{\pathref}[1]{{\small\path{#1}}}
+\tikzset{box/.style={draw=teal,rounded corners=2pt,fill=pale,align=center,font=\small,minimum height=10mm},
+ flow/.style={-{Latex[length=2mm]},thick,draw=ink},
+ hint/.style={font=\scriptsize,align=center,text=muted}}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{teal},
+ backgroundcolor=\color{pale},showstringspaces=false,columns=fullflexible}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{10mm}
+{\sffamily\color{teal}\large UK CANSAT COMPETITION / 2026--27\par}
+\vspace{16mm}
+{\sffamily\bfseries\color{ink}\fontsize{34}{39}\selectfont Preliminary\\Design Review\par}
+\vspace{8mm}
+{\LARGE Terrain-relative navigation\\and image-derived wind profiling\par}
+\vspace{8mm}
+{\large Primary temperature and pressure telemetry\\during passive parachute descent\par}
+\vspace{17mm}
+\begin{tikzpicture}
+\draw[teal,line width=1.2pt] (0,0)--(16.8,0);
+\node[anchor=west,text=ink,font=\sffamily\bfseries] at (0,-0.6) {PRELIMINARY DRAFT / REVISION 0.1};
+\node[anchor=west,text=muted,font=\sffamily] at (0,-1.3) {Prepared 14 November 2026};
+\end{tikzpicture}
+\vspace{12mm}
+\begin{tabularx}{\linewidth}{@{}P{40mm}Y@{}}
+Team identifier & \textbf{To be confirmed by the team; no personal names}\\
+PDR deadline & 26 November 2026, 23:59 \\
+CDR deadline & 4 February 2027, 23:59 \\
+Format & 8 main pages + 4 appendix pages; cover excluded \\
+Design baseline & Raspberry Pi Zero 2 W + STM32F405; passive canopy \\
+\end{tabularx}
+\vfill
+\note{Purpose of this draft.}{A reviewable starting point drawn from the current project records and the new PDR guidance. Physical compliance and mission performance have not been demonstrated. Proposed arrangements and missing team information are marked explicitly.}
+{\small AI-assisted drafting and original conceptual diagrams: OpenAI Codex (GPT-6.1 Sol), 14 November 2026. Sources and attribution limits are in Appendix F. Students must verify, understand and revise the report before submission.}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+
+% MAIN PAGE 1
+\section{Team \& Mission}
+\subsection{Team Organisation and Roles}
+The actual team size, allocations and skills are not recorded in the available evidence. The following four-person allocation is \textbf{proposed for editing}, not a claim about registered students; merge or extend it to match the real team. \src{G1, L1}
+\begin{itemize}
+\item \textbf{Student 1 --- project and outreach lead:} schedule, budget, evidence register, report coordination and audience bookings.
+\item \textbf{Student 2 --- electronics and primary lead:} power, STM32 sensing, radio, ground receiver and electrical integration.
+\item \textbf{Student 3 --- software and science lead:} Pi camera, terrain matching, navigation, wind analysis and independent GNSS comparison.
+\item \textbf{Student 4 --- mechanics and verification lead:} enclosure, recovery, fit/mass, load tests and integrated test records.
+\end{itemize}
+\subsection{Missions}
+\tagline{Primary mission}
+
+After release and during descent, our CanSat will measure air temperature with an external NTC probe and pressure with an MS5611, and transmit both once per second from an STM32F405 through an E22 LoRa radio to the ground station. A planned Python ground program will log the packets, derive relative altitude and plot altitude against time and temperature against altitude. \src{G2, L2}
+
+\tagline{Secondary mission}
+
+Our secondary mission will test whether a downward-looking IMX296 camera, an onboard map, a BMI088 IMU and pressure data can locate a passively descending CanSat without feeding GNSS position or velocity into its terrain-relative navigation (TRN) filter, then use the trajectory to estimate a layered wind profile. This explores low-cost navigation when satellite positioning is unavailable, with relevance to planetary landing techniques. A Pi Zero 2 W will run image matching and a navigation filter; independently logged MAX-M10S GNSS supplies comparison data. Our core targets are horizontal error at most 10 m above 80 m and a first confirmed fix within 5 s of canopy settling (T1), plus image-minus-GNSS wind differences at most 0.5 m/s RMS per horizontal axis in 20 m layers over 80--300 m (S1). These are unproved targets: S1 measures agreement between methods, not absolute wind accuracy. If live TRN fails, imagery and sensor logs support a separately labelled post-flight investigation. \src{L2, L3}
+
+\note{Science boundary.}{There are no steering actuators. Wind retrieval assumes a calibrated relationship between canopy motion and air motion; canopy glide, swing, map bias and short layer residence times may dominate uncertainty. T2 uncertainty checks and T3 landing predictions are supporting analyses; exploratory S2--S4 work is lower priority.}
+\tagline{What exists today}
+
+Selected parts, interface definitions, integrated candidate software and retained synthetic studies exist. No physical article, calibration, measured radio range, real-site TRN result or flight evidence was established by this draft. Software and calculations establish a route to feasibility; they do not establish achieved mission performance. \src{L2--L5}
+\clearpage
+
+% MAIN PAGE 2
+\section{Software Design}
+The STM32 schedules sensing, health, logging and the primary downlink independently of Linux or vision. The Pi is powered and booted before loading, and stays powered during pad waiting and launch. Both processors still share the battery and associated power failure modes. \src{L2, L4}
+\begin{tabularx}{\linewidth}{@{}P{30mm}P{37mm}Y@{}}
+\toprule
+\textbf{Platform} & \textbf{Language / libraries} & \textbf{Purpose and compatibility} \\\midrule
+STM32F405 & C; bounded drivers and hardware abstraction & Sensor timing, compensation, flight states, 1 Hz telemetry and NOR journal; 3.3 V interfaces. \\
+Pi Zero 2 W & Python; NumPy, Picamera2/libcamera, pyserial & Camera capture, map matching, navigation, wind, prediction and SD logs. Pi memory and timing require target checks. \\
+Ground laptop & Python decoder; proposed plotting layer & Decode the shared 40-byte format, reject bad CRCs, preserve sequence/time and export graphs. Receiver application not yet integrated. \\
+\bottomrule
+\end{tabularx}
+\vspace{2mm}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm]
+\node[box,text width=32mm] (sens) {NTC + MS5611\\temperature / pressure};
+\node[box,text width=37mm,right=7mm of sens] (mcu) {STM32 scheduler\\compensate + journal};
+\node[box,text width=30mm,right=7mm of mcu] (rf) {40-byte packet\\E22 radio / 1 Hz};
+\node[box,text width=32mm,right=7mm of rf] (gr) {Ground receiver\\log + plots};
+\draw[flow] (sens)--(mcu);\draw[flow] (mcu)--(rf);\draw[flow] (rf)--(gr);
+\end{tikzpicture}
+\captionof{figure}{Primary path: continues to be scheduled if the Pi or camera fails. Proposed ground software is included as a required completion item.}
+\end{center}
+\begin{center}
+\begin{tikzpicture}[node distance=7mm]
+\node[box,text width=30mm,minimum height=18mm] (cam) {IMX296 images\\+ calibrated map};
+\node[box,text width=35mm,minimum height=18mm,right=6mm of cam] (mat) {Coarse acquisition\\confirmed fix /\\fine matcher};
+\node[box,text width=33mm,minimum height=18mm,right=6mm of mat] (nav) {Navigation filter\\TRN track +\\uncertainty};
+\node[box,text width=34mm,minimum height=18mm,right=6mm of nav] (wind) {Wind / landing\\SD logs +\\radio summary};
+\node[box,text width=37mm,below=10mm of nav] (imu) {STM32 IMU + pressure\\captured camera timing};
+\node[box,text width=34mm,below=10mm of wind] (gps) {GNSS comparison\\position / velocity\\held out of TRN};
+\draw[flow] (cam)--(mat);\draw[flow] (mat)--(nav);
+\draw[flow] (imu.north)--(nav.south);
+\draw[flow] (nav.east)--(wind.west);
+\draw[flow,dashed] (gps.north)--(wind.south);
+\end{tikzpicture}
+\captionof{figure}{Secondary processing. GNSS position/velocity is held out of TRN; common PPS timing does not supply a navigation observation. Diagrams are conceptual.}
+\end{center}
+The STM32--Pi link uses 230400-baud UART, COBS framing and CRC-16, with cumulative IMU integrals at nominal 100 Hz. Camera capture targets 5 Hz, distinct from the unbenchmarked processing rate. Invalid/stale secondary data must be flagged rather than reused as current. Below 80 m, the implemented policy is bounded inertial/barometric coasting. \src{L2, L4, L6}
+
+\note{Verification already recorded.}{The 29 October software report records C host checks, a linked Cortex-M4F image, Python integration tests and five synthetic flight/fault scenarios. Target execution, camera timing, actual Pi throughput and physical fault recovery remain unverified. Appendix C provides the evidence locator and indicative decoder code.}
+\clearpage
+
+% MAIN PAGE 3
+\section{Project Planning}
+\subsection{Milestone plan}
+Dates below are proposed gates, to be reconciled with parts lead times, school access and holidays. Host/synthetic software groundwork exists for the physical integration gates, which are not yet started. Role owners are provisional. \src{L1, L4}
+{\small
+\begin{tabularx}{\linewidth}{@{}Y P{24mm}P{20mm}P{24mm}@{}}
+\toprule\textbf{Milestone} & \textbf{Target date} & \textbf{Owner} & \textbf{Status} \\\midrule
+PDR reviewed, evidence gaps labelled, PDF submitted & 26 Nov 2026 & Student 1 & In progress \\
+Flight parts available; full cost ledger reviewed & 4 Dec 2026 & Student 2 & Not started \\
+Canopy and attachment prototype tested at flight mass & 12 Dec 2026 & Student 4 & Not started \\
+Flight board sends primary data to ground plots & 18 Dec 2026 & Student 2 & Not started \\
+Camera, real-image replay and Pi timing gate & 8 Jan 2027 & Student 3 & Not started \\
+Complete stack fits envelope and passes mass gate & 15 Jan 2027 & Student 4 & Not started \\
+Range, endurance, drop and fault campaign closed & 25 Jan 2027 & Students 2--4 & Not started \\
+CDR report and physical-build video submitted & 4 Feb 2027 & Student 1 & Not started \\
+\bottomrule
+\end{tabularx}}
+\subsection{Team Skills and External Support}
+Actual skill coverage and support secured are \textbf{to be confirmed}; role assignment alone is not evidence of proficiency. Use ``lead'', ``support'' or ``training needed'' after a student skills review.
+{\small
+\begin{tabularx}{\linewidth}{@{}P{23mm}Y Y Y Y@{}}
+\toprule & \textbf{Project management} & \textbf{Outreach} & \textbf{Programming} & \textbf{Electronics} \\\midrule
+Student 1 & Confirm & Confirm & Confirm & Confirm \\
+Student 2 & Confirm & Confirm & Confirm & Confirm \\
+Student 3 & Confirm & Confirm & Confirm & Confirm \\
+Student 4 & Confirm & Confirm & Confirm & Confirm \\
+\bottomrule
+\end{tabularx}}
+Proposed support routes: the Team Leader arranges supervised electronics/embedded bring-up, a suitable mentor reviews the load-test fixture and canopy, and a calibration adviser reviews thermal/pressure references. A STEM Ambassador request is a route suggested by the guidelines; \textbf{none of this support is recorded as secured}. Student 1 should record the contact route, requested help and confirmation date. \src{G2, L1}
+\subsection{Top Risks}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{48mm}P{24mm}Y@{}}
+\toprule\textbf{Risk} & \textbf{Likelihood / Impact} & \textbf{Mitigation} \\\midrule
+Live navigation misses CDR readiness; secondary science incomplete & High / High & Prove camera and real imagery early; retain independent primary path and onboard logs; cut exploratory analyses first. \\
+Package exceeds fit or 350 g; rocket launch refused & Medium / High & Conservative all-up weighing, dummy fit fixture and removable ballast; freeze a mass ledger before enclosure manufacture. \\
+Parts, school access or skills delay integrated tests & Medium / High & Check suppliers and holiday access now; train a backup for each lead; obtain mentor support and protect January test time. \\
+\bottomrule
+\end{tabularx}}
+\clearpage
+
+% MAIN PAGE 4
+\section{CanSat Design and Initial Build}
+\subsection{Mechanical Design}
+The CanSat is a stack of printed parts clamped by \textbf{four M3 nylon tie rods} inside a thin PETG sleeve (Figure~\ref{fig:mech}). The camera looks down through a window in the bottom bulkhead. The 2S pack sits in a box-section cradle whose outer walls carry MAIN, the Pi and POWER, so the IMU and camera share one rigid part. The RF board and GNSS patch sit under the top bulkhead, which carries the parachute bridle. Dimensions come from a layout calculation using vendor and KiCad sizes (Appendix E). \src{L5, L11}
+\begin{center}
+\begin{tikzpicture}[x=0.46mm,y=0.46mm,font=\scriptsize,
+  lab/.style={anchor=east,align=right,text width=33mm,inner sep=1pt},
+  labr/.style={anchor=west,align=left,text width=33mm,inner sep=1pt},
+  lead/.style={muted,thin}]
+% ---------- side section (horizontal = y, vertical = z)
+\draw[dashed,muted] (-33,0) rectangle (33,115);
+\foreach \ya/\yb in {-32/-31,31/32} \draw[teal,fill=pale] (\ya,2.5) rectangle (\yb,111.4);
+\draw[teal,fill=pale] (25.8,0) rectangle (26.8,113.4);
+\draw[teal,fill=pale] (-32,0) rectangle (-15.2,2.5);
+\draw[teal,fill=pale] (-15.2,0) rectangle (-13,1.0);
+\draw[teal,fill=pale] (13,0) rectangle (15.2,1.0);
+\draw[teal,fill=pale] (15.2,0) rectangle (25.8,2.5);
+\draw[teal,fill=pale] (31,0) rectangle (32,2.5);
+\draw[ink,fill=white] (-15,1.0) rectangle (15,2.5);
+\draw[muted,dotted] (-5,3)--(-14,-1.2); \draw[muted,dotted] (5,3)--(14,-1.2);
+\draw[teal,fill=pale] (-6,3) rectangle (6,15);
+\draw[teal,fill=pale] (-11,15) rectangle (11,24);
+\draw[teal,fill=pale] (-19,24) rectangle (19,33);
+\draw[teal,fill=pale] (-13.75,33) rectangle (13.75,35);
+\draw[teal,fill=pale] (-11.75,35) rectangle (-10.25,103.8);
+\draw[teal,fill=pale] (10.25,35) rectangle (11.75,103.8);
+\draw[ink,fill=white] (-9.75,35.5) rectangle (9.75,103.3);
+\node[rotate=90,font=\tiny] at (0,69) {2S Li-ion pack, 67.8 mm};
+\fill[teal!45] (13.75,40) rectangle (15.35,100);
+\draw[teal,densely dashed] (15.35,42) rectangle (19.85,98);
+\node[rotate=90,font=\tiny] at (22.6,70) {MAIN};
+\fill[teal!45] (-15.65,37) rectangle (-14.25,102);
+\draw[teal,densely dashed] (-19.15,40) rectangle (-15.65,99);
+\node[rotate=90,font=\tiny] at (-23.4,70) {Pi};
+\draw[teal,fill=pale] (-29.5,36) rectangle (-28.5,105.3);
+\fill[amber] (-29.9,36) rectangle (-29.5,105.3);
+\fill[teal!45] (-29,103.8) rectangle (25.3,105.4);
+\draw[teal,fill=pale] (-12.55,105.4) rectangle (12.55,112.8);
+\node[font=\tiny] at (0,109.1) {GNSS patch};
+\draw[teal,fill=pale] (-32,111.4) rectangle (-12.8,113.4);
+\draw[teal,fill=pale] (12.8,111.4) rectangle (25.8,113.4);
+\draw[teal,fill=pale] (-12.8,112.8) rectangle (12.8,113.4);
+\draw[teal,fill=pale] (31,111.4) rectangle (32,113.4);
+\foreach \y in {-12.5,12.5} \draw[muted,dashed] (\y,0)--(\y,113.4);
+\draw[ink,thick] (0,113.4)--(0,120); \draw[ink,thick] (0,122.2) circle (2.2); \draw[ink,thick] (0,124.4)--(0,131);
+\draw[flow,draw=amber] (28.9,-9)--(28.9,5); \draw[flow,draw=amber] (28.9,108)--(28.9,124);
+\fill[amber] (28.9,70) circle (1.2); \draw[amber,densely dotted] (28.9,70)--(19.85,70);
+\draw[muted,dash dot] (-35,70)--(35,70); \node[muted] at (-36.5,70) {A}; \node[muted] at (36.5,70) {A};
+\draw[{Latex}-{Latex},muted] (41,0)--(41,113.4) node[midway,rotate=90,fill=white,inner sep=1pt] {113.4 mm (limit 115)};
+\draw[{Latex}-{Latex},muted] (-32,-13)--(32,-13) node[midway,fill=white,inner sep=1pt] {OD 64.0 mm (limit 66)};
+% side labels
+\foreach \z/\tx/\ty/\txt in {
+ 128/0/126/{Dyneema loop (2 points) to swivel and canopy},
+ 114/-20/112.4/{Top bulkhead; 0.6 mm skin over patch},
+ 100/-24/104.6/{RF board: E22 and MAX-M10S on top face},
+ 86/-29.7/86/{Radio FPC on carrier, 9 mm from Pi},
+ 58/-12.5/58/{M3 nylon tie rods (behind section)},
+ 44/-5/44/{Pack in printed cradle box},
+ 31/-13.75/34/{2.0 mm cradle floor (landing case)},
+ 18/-19/28/{Global-shutter camera + M12 lens; 30 mm allowed},
+ 4/-14/1.8/{1.5 mm PC window, recessed 1 mm}}
+ {\node[lab] (n) at (-40,\z) {\txt}; \draw[lead] (n.east)--(\tx,\ty);}
+% ---------- plan section A-A (looking down), rotated so +y points right as in the side view
+\begin{scope}[shift={(100,58)},rotate=-90]
+\draw[dashed,muted] (0,0) circle (33);
+\fill[pale,even odd rule] (0,0) circle (32) (0,0) circle (31);
+\draw[teal] (0,0) circle (32); \draw[teal] (0,0) circle (31);
+\draw[muted,dotted] (-19,-19) rectangle (19,19);
+\draw[teal,fill=pale] (-20.75,-11.75) rectangle (20.75,11.75);
+\draw[ink,fill=white] (-18.75,-9.75) rectangle (18.75,9.75);
+\foreach \sx in {-1,1} \foreach \sy in {-1,1} {\draw[teal,fill=pale] (\sx*23.5,\sy*12.5) circle (2.5); \fill[ink] (\sx*23.5,\sy*12.5) circle (1.5);}
+\fill[teal!45] (-20,13.75) rectangle (20,15.35); \draw[teal,densely dashed] (-20,15.35) rectangle (20,19.85);
+\fill[teal!45] (-15,-15.65) rectangle (15,-14.25); \draw[teal,densely dashed] (-15,-19.15) rectangle (15,-15.65);
+\fill[teal!45] (-24.35,-9) rectangle (-22.75,9); \draw[teal,densely dashed] (-27.35,-9) rectangle (-24.35,9);
+\fill[white] (-32.3,-3.5) rectangle (-30.7,3.5);
+\fill[amber] (-31.5,-1.5) rectangle (-27.35,1.5);
+\draw[teal] (248:28.5) arc (248:292:28.5);
+\draw[amber,line width=1.1pt] (250:29.6) arc (250:290:29.6);
+\draw[teal,fill=pale] (-5,25.8) rectangle (5,26.8);
+\draw[teal,fill=pale] (-5,26.8) rectangle (-4,31); \draw[teal,fill=pale] (4,26.8) rectangle (5,31);
+\fill[amber] (0,28.9) circle (1.0);
+\draw[ink,fill=white] (21.5,-2.6) rectangle (28,2.6);
+\foreach \ang in {45,135,225,315} \draw[white,line width=1.4pt] (\ang:30.7)--(\ang:32.3);
+\node[font=\tiny] at (0,0) {2S pack};
+\node[font=\tiny] at (0,-22.2) {Pi};
+\draw[->,muted] (35,-36)--(41,-36); \node[muted,font=\tiny] at (43,-36) {$+x$};
+\draw[->,muted] (35,-36)--(35,-30); \node[muted,font=\tiny] at (35,-27.5) {$+y$};
+\end{scope}
+\foreach \z/\tx/\ty/\txt in {
+ 96/100/87.5/{POWER ($-x$); master switch in a top-open sleeve slot},
+ 80/112.5/81.5/{Tie rod in cradle boss (4 places)},
+ 66/128.9/58/{Temperature duct; NTC tip at mid-span},
+ 50/117.6/50/{MAIN: STM32, BMI088, MS5611, flash},
+ 36/121.9/36.1/{Static vent with foam (4 places)},
+ 22/100/33.3/{XT30 and pack leads ($+x$)}}
+ {\node[labr] (n) at (140,\z) {\txt}; \draw[lead] (n.west)--(\tx,\ty);}
+\node[font=\scriptsize,text=muted] at (100,15) {Section A--A, looking down};
+\node[font=\tiny,text=amber,align=center] at (62,40) {radio\\FPC};
+\end{tikzpicture}
+\captionof{figure}{Preliminary layout, \textbf{drawn to scale from the layout calculation} (Appendix E). Left: section through the axis. Right: section A--A through the battery bay. Dashed boxes are component-height allowances; amber marks the antenna, switch and temperature probe. Not yet printed or checked in CAD.}\label{fig:mech}
+\end{center}
+\vspace{-2mm}
+{\footnotesize\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}P{30mm}P{30mm}Y@{}}
+\toprule\textbf{Part} & \textbf{Material} & \textbf{Why this material; alternatives rejected} \\\midrule
+Sleeve, bulkheads, cradle & PETG, FDM; bulkheads printed flat & Transparent to the internal 868 MHz and GNSS antennas. Tougher than PLA on landing. Softens near 80\,$^\circ$C rather than about 60\,$^\circ$C (sun on the pad, Pi heat). Printable at school and cheap. Rejected: aluminium or carbon (block the antennas), PLA (brittle), ABS/ASA (warp). SLS nylon is the upgrade route. \\
+Tie rods, nuts, board screws & Nylon 66 (M3, M2.5, M2) & Non-metallic near the antennas and the optional compass. A rod weighs about 0.6 g, against about 5 g in stainless. The rods carry the bridle load, so printed layers are never pulled apart. \\
+Camera window & 1.5 mm polycarbonate & Far tougher than acrylic or glass on impact; about 88--90\% light transmission. Recessed 1 mm behind the bearing rim, and replaceable because it scratches. \\
+Bridle loop; canopy & 1.5 mm Dyneema; bright ripstop nylon, swivel & High strength for its mass, non-metallic and low stretch; runs through radiused holes. Rule 8 colour and reuse (Section 4.3). \\
+Pads; vent filters & Closed-cell EVA; open-cell PU foam & Battery preload and vibration damping. The vent foam shades the light-sensitive MS5611 and damps gusts. \\
+\bottomrule
+\end{tabularx}}
+\vspace{-1mm}
+\begin{itemize}[itemsep=1pt]
+\item \textbf{Envelope (rules 1--2):} the calculated height is 113.4 mm (1.6 mm margin) inside a 64.0 mm sleeve (1 mm radial allowance). Both antennas are internal. The switch, duct and vents are recessed, so nothing projects. The 30 mm optical allowance is the only unmeasured height. Fallbacks: a board-level M12 camera ($-8$ mm) or an external GNSS patch (rule 1 allows up to 30 mm).
+\item \textbf{Mass (rule 3):} the printed parts calculate at 65.3 g, against the 65.2 g budget allocation, so the 335 g expected mass stands (15 g margin). Brass ballast can be added in the camera bay if the can comes in under 300 g.
+\item \textbf{Loads (rules 9, 11):} bridle $\rightarrow$ top-bulkhead bridges $\rightarrow$ four rods $\rightarrow$ bottom bulkhead. Printed parts are loaded only in compression or in-plane bending. Hand calculations give SF 4.9 with 50 N on one bridle point and SF 30 for the battery floor at 20 g. Landing at 11 m/s (about 120--600 g, depending on the ground) set the floor at 2.0 mm.
+\item \textbf{Access and sensors (rules 6--7):} the switch sits on POWER in a top-open sleeve slot. The battery lifts out after removing the 4 top nuts (target 2 min or less, Section 5). The NTC sits in an axial through-duct, so ram air flows over it in shade. The MS5611 reads through side static vents; a forward-facing port would add about 74 Pa (6 m).
+\end{itemize}
+\note{Build evidence.}{To-scale layout; calculation script with 6 passing checks; outline limits issued to the RF and POWER designers. Nothing is printed, weighed or modelled in CAD yet. The next gate is a fit print with the real camera and lens.}
+\clearpage
+
+% MAIN PAGE 5
+\subsection{Electrical Design}
+The STM32F405 provides bounded sensing and telemetry while the Pi supplies the camera software ecosystem and image processing. This adds power, mass and interface complexity, but lets a Pi application failure leave primary scheduling intact. All component selections remain subject to schematic reconciliation, procurement and bench qualification. \src{L2, L4, L5}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{30mm}Y Y@{}}
+\toprule\textbf{Device / interface} & \textbf{Selection and capability} & \textbf{Limitations / compatibility work} \\\midrule
+GA10K3MCD1 NTC; ADS1115 I2C & External air-temperature probe; 150 k$\Omega$ excitation, OPA333 buffer and quiet 3.0 V rail & Requires calibration and installed response test; self-heating/settling unmeasured. MS5611 die temperature is not air temperature. \\
+MS5611; I2C & Compensated pressure; nominal 50 Hz acquisition with slower die-temperature correction & Static vent, reference offset and noise characterization needed; pressure resolution is not absolute altitude accuracy. \\
+BMI088; SPI & Separate accelerometer/gyro captures; high-rate integration and 100 Hz link snapshots & Bias, vibration, group delay and camera alignment require tests. \\
+IMX296; CSI to Pi & Global shutter, native 1456 $\times$ 1088 pixels; 5 Hz capture target & Zero-specific cable, provisional Edmund optics; XTR must be level shifted to 1.8 V. No Pi throughput measurement. \\
+MAX-M10S; UART/PPS & Independent GNSS comparison and common timing & RF view, multipath and fix quality matter; no GNSS coordinates/velocity in TRN updates. \\
+E22-900M22S; SPI & LoRa downlink and small 40-byte primary/summary packet & Antenna match, radiated power, retuning and flight range unverified. \\
+W25Q128; SPI & 16 MB independent NOR sensor journal & Rolling preflight logging with descent retention; not 3 h of full-rate raw IMU. \\
+\bottomrule
+\end{tabularx}}
+\begin{center}
+\begin{tikzpicture}[node distance=5mm]
+\node[box,text width=34mm] (bat) {Protected 2S pack\\fuse + reverse protection};
+\node[box,text width=43mm,right=9mm of bat] (power) {POWER board\\5.1 V / 3.3 V / quiet 3.0 V};
+\node[box,text width=47mm,right=9mm of power] (loads) {5.1 V: switched Pi + camera\\3.3 V: MAIN / RF\\3.0 V: NTC analogue chain};
+\draw[flow] (bat)--(power);\draw[flow] (power)--(loads);
+\end{tikzpicture}
+\captionof{figure}{Selected functional power tree. POWER--MAIN connector, returns, enables and remote analogue-rail stability require review; this is not a circuit schematic.}
+\end{center}
+The protected 7.2 V, 3.3 Ah minimum pack has nominal energy \(7.2\times3.3=23.76\) Wh. The latest model assumes 19.6 Wh usable; 3 h of waiting with Pi idle, a flight and 1 h of beaconing use approximately 4.3 Wh. Capacity, cold derating, startup peaks and actual assembled loads are unmeasured; this does not prove the three-hour requirement. \src{L2, L7}
+\note{Initial build status.}{Parts/BOM work and candidate software exist. The PCB restart and POWER/MAIN split must be checked against current files; historical renders and saved combined-board wiring do not establish present board readiness. No fabricated/assembled board, powered breadboard result or physical photograph was verified. The complete delivered flight-cost ledger is still missing; compliance with \pounds400 cannot yet be claimed.}
+\clearpage
+
+% MAIN PAGE 6
+\subsection{Landing \& Recovery System}
+We propose a bright, reusable, passive round canopy as the first test article, with retained suspension lines and a swivel. Type, fabric, porosity and attachment geometry are \textbf{not frozen}. A symmetric low-glide canopy is desirable for wind estimation; repeatable descent and swing behavior matter more than appearance. No motorised descent or inflatable system is proposed. \src{G2, L2}
+
+For an initial sizing calculation, assume flight mass \(m=0.335\) kg, drag coefficient \(C_D=0.75\), air density \(\rho=1.225\) kg/m$^3$ and target settled descent speed \(v=11.0\) m/s. Equating drag and weight gives
+\[
+\tfrac12\rho C_D A v^2=mg,
+\qquad
+A=\frac{2mg}{\rho C_Dv^2}
+=\frac{2(0.335)(9.81)}{(1.225)(0.75)(11.0)^2}
+\approx0.0591\;\mathrm{m^2}.
+\]
+The equivalent circular area diameter is \(d=\sqrt{4A/\pi}\approx0.274\) m. This is a \textbf{calculated aerodynamic reference area}, not a finished canopy pattern or measured drag coefficient. Fabric area, hems, vents and inflation must be considered when making the prototype. Measure the flight mass and settled speed, then resize and rerun affected models. \src{G1, L7}
+
+The 11 m/s target provides margin above the rule's 10 m/s minimum, within its recommended 10--15 m/s range. Proof-load the complete attachment path above the required 50 N before supervised drop testing. A 60 N / 30 s proof load is proposed; it does not replace a deployment/strength assessment. At 335 g the static equivalent of 20 g is approximately 65.7 N, but a static check alone cannot qualify rocket shock or vibration. \src{G2}
+
+\tagline{Recovery and data resilience}
+
+Bright fabric, buzzer/LEDs and downlinked position aid recovery. Recovery is not guaranteed, so the primary log must reach the ground and key secondary summaries should be downlinked; full imagery remains at risk on the SD card. A safe recovery procedure and permitted launch-site search area must be agreed. These are planned controls, not a recovery trial result.
+\subsection{Ground Support Equipment}
+Selected, not yet bought or tested; outside the \pounds400 flight budget. Full justification and link budget are in Appendix D. \src{G2, L10}
+{\footnotesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}P{43mm}Y@{}}
+\toprule\textbf{Equipment} & \textbf{Why this choice} \\\midrule
+Receiver $\times$2: Waveshare SX1262 868 MHz board on the kit's ground Pico & Same SX1262 chip as the flight E22, so settings match exactly (869.525 MHz, SF7, 125 kHz, CR4/5, sync word), with no soldering. The kit's 433 MHz RFM96 and 1 MHz-step USB dongles cannot receive us. The second unit is a spare and a second receiver. \\
+Antennas: 3 dBi omni on a 2--3 m mast; about 9 dBi Yagi & The omni needs no pointing and has about 42 dB descent margin (calculated). The Yagi covers the overhead null and adds about 6 dB for finding the landed CanSat, where the omni margin at 1 km falls to about 0 dB. \\
+Laptop, Python ground program, all offline & Reuses our tested decoder. It logs raw bytes, time and signal strength, skips bad packets, merges both receivers and plots altitude--time and temperature--altitude live. \\
+20 Ah power bank; USB stick; ST-Link; RTL-SDR & 3 h pad wait without mains; second log copy; Rule 14 reflash fallback; checks our channel is clear before we declare it. \\
+Anemometer; kit BMP280 at ground; phone map & Surface wind for the lowest wind layer; corrects altitude for pressure drift; finds the last downlinked position. \\
+\bottomrule
+\end{tabularx}}
+Effective radiated power is about 25 mW, under the 500 mW IR2030/1/19 limit; the duty cycle is 8.22\% against a 10\% limit. Range is tested at 500 m before the CDR. \src{R1, L9, L10, W1}
+\clearpage
+
+% MAIN PAGE 7
+\section{Testing}
+These are \textbf{proposed acceptance criteria}, to be reviewed by the team and supervisors. None is reported as physically passed. Preserve raw logs, setup photos, instrument details, configuration and failure records. Appendix A traces all fourteen competition constraints. \src{G1, G2}
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}P{34mm}P{31mm}Y@{}}
+\toprule\textbf{Test} & \textbf{What it verifies} & \textbf{Pass criteria / response to failure} \\\midrule
+Complete primary chain & Sensor acquisition, 1 Hz downlink and plots & Over 10 min, schedule 600 packets and receive at least 95\%; graph valid pressure and calibrated air temperature. If failed, isolate sensor, scheduler, modem or decoder. \\
+Installed radio link & Flight antenna/enclosure, receiver and loss handling & At 500 m clear line of sight, receive at least 95\% of 600 packets; repeat adverse orientations. If failed, fix antenna/settings or improve ground antenna, then repeat. \\
+Frequency change & Rule 14 and field procedure & Move both ends to a second authorised setting and recover valid packets within proposed 5 min; record occupied spectrum and procedure. If failed, add usable configuration or revise reflash process. \\
+Stowed fit / all-up mass & Rules 1--3; projection/clearance & Full flight configuration within 66 mm diameter, 115 mm height and 300--350 g; include canopy conservatively in mass. If failed, change packaging or ballast and repeat recovery sizing. \\
+Representative endurance & Rule 5; startup and shared power & Operate all required systems for at least 3 h, followed by flight and recovery modes; no brownout or lost primary scheduling. Include active-load segment. If failed, meter loads and revise capacity/load policy. \\
+Attachment / launch retention & Rules 9 and 11 & Proposed 60 N for 30 s on full recovery path without damage; separately assess 20 g retention in all relevant axes with post-test function checks. Static result is screening, not dynamic qualification. If failed, reinforce and retest. \\
+Canopy at flight mass & Descent, deployment and reuse & At least 3 supervised deployments; settled segments between 10 and 15 m/s, target near 11 m/s, no entanglement; record uncertainty. Drop height/fixture must allow settling. If failed, alter canopy and retest. \\
+Calibration / timing & Thermal lag, pressure offset, camera synchronisation & Proposed NTC static error $\leq0.5$ $^\circ$C over 0--30 $^\circ$C; measure installed time response; pressure offset $\leq100$ Pa vs reference; camera alignment $\leq0.5$ ms. If failed, recalibrate, change mount or narrow claims. \\
+Pi and real imagery & Runtime, acquisition, T1 and S1 feasibility & Sustain 5 Hz capture; timestamp logs without unreported drops. Replay independent real imagery, report fix delay and errors against T1. Compare winds against S1 only when suitable data exist. If failed, reduce workload; label offline outcomes separately. \\
+Fault / field handling & Robustness, access and recovery & Inject 100 malformed frames plus sequence gaps: next valid packet logged, no crash. Pi loss must not stop primary output; show battery replacement in $\leq2$ min and switch access. If failed, repair isolation/decoder/access and repeat. \\
+\bottomrule
+\end{tabularx}}
+\smallskip
+\textbf{Drop-test method:} use a supervisor-approved facility with exclusion zone and sufficient height or controlled descent length. Time a verified settled portion, not total fall time from 10 m: even free fall takes about 1.43 s over 10 m. Under the simple quadratic-drag model, reaching 95\% of 11 m/s takes about 14.4 m; this calculation is a planning aid, not test-site approval.
+\clearpage
+
+% MAIN PAGE 8
+\section{Outreach}
+We propose three complementary activities before the CDR: a hands-on mapping task, a live telemetry demonstration and a short public progress series. The aim is to explain how sensors become evidence, and how uncertainty changes engineering decisions. \textbf{No event booking, audience figure or completed outreach is verified in the project records.} Dates, owners and reach below are planning targets. \src{G1, L1}
+\begin{tabularx}{\linewidth}{@{}P{29mm}Y P{29mm}@{}}
+\toprule\textbf{Audience / channel} & \textbf{Activity and reason} & \textbf{Proposed timing / owner} \\\midrule
+Younger pupils; classroom workshop & ``Find the landing site'': match cropped aerial/map images, then compare uncertain positions. Target 30 pupils; a physical matching activity makes GPS-denied navigation understandable. & By 11 Dec 2026; Student 1 + Student 3 \\
+School STEM audience; supervised demonstration & Live temperature/pressure packets, graphs and a deliberately missing packet. Target 60 attendees; show why raw readings, calibration and reliable links matter. Use recorded data if hardware is not ready, clearly labelled. & By 22 Jan 2027; Student 1 + Student 2 \\
+Community / online; school-approved channels & Three short updates on design, testing and lessons learned, including a concept sketch and labelled data. Target 100 aggregate views, counted separately from attendance and not assumed to be unique people. & Dec--Jan; final post by 29 Jan 2027; Student 1 \\
+\bottomrule
+\end{tabularx}
+\vspace{3mm}
+\tagline{Evidence of impact}
+
+For each activity, retain the booking confirmation, date, anonymised attendance count or platform statistics, materials and two short feedback questions. Ask participants to explain one difference between a simulation and a measurement, and identify one reason a terrain image may fail to match. Record what the team changes after feedback, rather than treating reach alone as impact.
+
+The Team Leader should approve channels and consent arrangements. Avoid identifying student names/faces in the report and avoid publishing location information that is unnecessary for the activity. Use team-created concept diagrams or properly attributed imagery. If using maps or aerial photographs, record the provider, licence, acquisition date and any processing; no launch-site imagery licence is established by this draft.
+
+\tagline{What must be completed before the PDR is submitted}
+\begin{itemize}
+\item Replace the proposed student allocation and skill matrix with real anonymised responsibilities, backup coverage and gaps.
+\item Confirm registration, team identifier and whether the Team Leader has received a mandatory template or newer rubric; transfer this content if required.
+\item Obtain actual dated prototype/build evidence, or state its absence explicitly. Never turn a modelled budget or host test into a physical result.
+\item Review mechanical material/clearance, ground receiver, full flight-cost ledger, support status and outreach bookings.
+\item Have students check every claim, explain the mission and software, and complete historical source/AI attribution. The whole present draft is AI-assisted, including these diagrams.
+\end{itemize}
+\note{Draft readiness.}{The report is a preliminary engineering narrative and test plan. It is not yet a submission-ready statement of team ownership, physical construction, measured compliance or secured outreach. Remaining decisions have been exposed so that the team can replace them with evidence.}
+\clearpage
+
+% APPENDIX A
+\appendix
+\setcounter{page}{1}
+\renewcommand{\thepage}{A\arabic{page}}
+\fancyfoot[R]{\footnotesize\sffamily Appendix \thepage\ / A5}
+\section{Requirements-to-evidence matrix}
+Source: 2026--27 Guidelines, requirements 1--14 (printed page 6). Descent wording distinguishes the recommended range from the minimum. Status means evidence available here, not a compliance certificate. \src{G2}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{9mm}P{51mm}Y@{}}
+\toprule\textbf{Rule} & \textbf{Constraint} & \textbf{Planned evidence and current gap} \\\midrule
+1 & 66 mm diameter / 115 mm height; parachute exception; external top/bottom antenna at most 30 mm & Calculated layout: 64.0 mm OD $\times$ 113.4 mm, both antennas internal (App.\ E). The 30 mm optical stack is unmeasured; gauge the printed article in flight configuration. No measured assembly. \\
+2 & No element extends beyond diameter before ejection & Layout recesses the switch, temperature duct and vents inside the 64 mm sleeve. Gauge check of the stowed article still needed. \\
+3 & 300--350 g; ballast below 300 g & Calibrated scale, all-up configuration list. Include parachute conservatively. 335 g is model expectation only. \\
+4 & No explosives, pyrotechnics or hazardous materials & Materials register, supplier safety documents where needed and supervisor review of battery/charging. Not yet complete. \\
+5 & Battery-powered; systems on for 3 continuous hours & Logged representative load/endurance trial and startup voltage traces. 4.3 Wh scenario is a calculation only. \\
+6 & Easily accessible battery & Top access: remove 4 nuts, lift top bulkhead and RF board, unplug XT30 (App.\ E). Target 2 min or less; not yet demonstrated. \\
+7 & Easily accessible master switch & Switch on POWER, in a top-open slot in the sleeve, recessed within the diameter. Demonstrate assembled power isolation. No result. \\
+8 & Reusable recovery; no motorised drone/paraglider conversion & Passive canopy concept; repeat deployments, inspection and reuse trial. No canopy selected or tested. \\
+9 & Parachute connection withstands 50 N; strength tested & Bridle to top-bulkhead bridges to four nylon tie rods; calculated SF 4.9 at 50 N on one point (App.\ E). Proposed 60 N / 30 s proof and inspection. No physical evidence. \\
+10 & Around 10--15 m/s recommended; minimum 10 m/s & Settled-speed measurements and uncertainty at flight mass; proposed 11 m/s target. Provider may require a smaller canopy. \\
+11 & Survive acceleration up to 20 g & Hand calculations SF 30 or more at 20 g (App.\ E). Agreed retention test, dynamic limits stated, before/after function check. 65.7 N static equivalent is not qualification. \\
+12 & Recovery not guaranteed & Ground primary log, summary downlink, spare/backup plan and data-loss assessment. Full imagery remains recovery-dependent. \\
+13 & Total flight cost should not exceed \pounds400; ground support excluded & Complete ledger including supplied kit cost if used, optics, boards/assembly, mechanics, battery, tax/delivery accounting. Total unresolved. \\
+14 & Function to change frequency; UK-compliant transmission & Demonstrated reconfiguration and matched receiver; organiser acceptance, channel/ERP/airtime checks. Current setting requires rebuild/reflash. \\
+\bottomrule
+\end{tabularx}}
+\note{Template and rubric.}{The new guidance controls structure and page limits. The May 2026 mark scheme still states an older 20-page limit; it is not treated as this season's authoritative rubric. The separate template, if issued, must be checked with the Team Leader.}
+\clearpage
+
+% APPENDIX B
+\section{Budgets and interface controls}
+\tagline{Calculated mass and energy / not measurements}
+\begin{tabularx}{\linewidth}{@{}P{52mm}P{38mm}Y@{}}
+\toprule\textbf{Quantity} & \textbf{Recorded estimate} & \textbf{Interpretation} \\\midrule
+Typical component sum / expected mass & 324 g / 335 g & Different summaries of assumed mass inputs; not competing weighed values. \\
+Mass 90\% model interval & 320--351 g & Model uncertainty; not confidence from physical samples. \\
+Chance mass $>350$ g & 6\% independent / 15\% correlated & Structure assumptions strongly affect exceedance risk. \\
+Battery nominal minimum & 23.76 Wh & 7.2 V $\times$ 3.3 Ah vendor input. \\
+Usable energy (best / typical / worst) & 23.1 / 19.6 / 14.8 Wh & Assumed derating; capacity unmeasured. \\
+Idle-Pi wait + flight + beacon & 2.8 / 4.3 / 8.1 Wh & 3 h wait and 1 h recovery beacon; not a 3 h full-processing bench run. \\
+Complete flight cost & Not established & Do not replace full cost by an IC/module subtotal. \\
+\bottomrule
+\end{tabularx}
+\src{L2, L7; retained 11 October budget, not rerun for this report.}
+
+\tagline{Interfaces which must stay consistent}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{36mm}Y@{}}
+\toprule\textbf{Interface} & \textbf{Controlled baseline / verification required} \\\midrule
+STM32--Pi & 230400 baud, 8N1, 3.3 V buffered UART; COBS + CRC-16/CCITT-FALSE. TIM2 ticks at 1 MHz. Confirm PL011 configuration and reset handshake on hardware. \\
+IMU / camera time & Cumulative integrals nominally sent at 100 Hz; camera capture target 5 Hz. STM32-captured trigger, divider to 1.8 V XTR; target alignment at most 0.5 ms. \\
+Radio packet & 40 bytes at 1 Hz; sensor validity, counter/time, primary values, GNSS/TRN summary and one prediction. On-wire radio CRC plus application CRC; missing values must remain missing. \\
+Navigation data separation & GNSS position/velocity held out of TRN and used only in independent reference/comparison branches. Common PPS permitted for timing. Preserve branch labels in logs/plots. \\
+POWER--MAIN--RF & Separate POWER/MAIN selected allocation; RF carries GNSS/radio. Connector/return/enable mapping and actual CAD require reconciliation; old combined-board pin map is not automatic approval. \\
+Temperature excitation & Selected self-heating ceiling at most 6\%. Candidate firmware schedule: 8 Hz pairs, 6256 $\mu$s reserved on-time per pair, 5.0048\% calculated duty. Settling/cutoff/response unmeasured. \\
+\bottomrule
+\end{tabularx}}
+\src{L2, L4--L6, L8}
+
+\note{Sensitivity of canopy sizing.}{With fixed mass and area, \(v\propto(\rho C_D)^{-1/2}\). A 20\% reduction in actual \(C_D\) raises the 11 m/s design speed to about 12.3 m/s; mass, air density, porosity and deployment behavior must therefore be measured or bounded. This is an analytical sensitivity example, not a prediction of the selected canopy.}
+\clearpage
+
+% APPENDIX C
+\section{Software evidence and indicative code}
+\tagline{Retained evidence, checked against the implementation report}
+The 29 October report cites the combined gate
+\pathref{code/firmware/stm32/build/verification/20261029T065846Z-120b7a9d/}.
+That generated directory was \textbf{not present in this checkout at draft time}; the following counts are \textbf{reported results in the retained Markdown report}, not newly inspected logs or newly run checks. Recover logs or rerun the appropriate gate before using the numbers as primary evidence. \src{L4, section 8}
+\begin{tabularx}{\linewidth}{@{}P{48mm}Y@{}}
+\toprule\textbf{Recorded check} & \textbf{Result / boundary} \\\midrule
+C host / target object checks & 16 programs, 201 tests, 7,433,019 checks reported. Host models and compile checks, not ARM runtime execution. \\
+Full target image & Linked Cortex-M4F ELF/binary reported; no flashing or target execution verified. \\
+Python integration & 305 tests plus 14 subtests reported, with Pi configuration schema check. \\
+Synthetic flight integration & Five modeled scenarios, including resets, faults and timing wrap; not actual peripheral timing or physical flight. \\
+Rendered-image bridge & One flat-map synthetic case reports maximum valid horizontal error 0.775 m; does not prove real-terrain accuracy, probability or Pi throughput. \\
+\bottomrule
+\end{tabularx}
+\vspace{2mm}
+\tagline{Indicative ground decoder / proposed integration example}
+
+The sketch uses the existing reference decoder and assumes a ground receiver has already framed a complete packet. It is newly written explanatory code, \textbf{not the completed ground application}; radio/controller I/O, sequence-gap tracking, bounded buffering and plotting remain to be integrated. \src{L8; AI use: Appendix F}
+\begin{lstlisting}[language=Python]
+from cansat.telemetry import PACKET_SIZE, decode
+import math
+
+def accept_packet(raw):
+    if len(raw) != PACKET_SIZE:
+        return None
+    try:
+        packet = decode(raw)  # checks length, magic and CRC
+    except ValueError:
+        return None
+    # Preserve missing values: never substitute a plausible number.
+    valid_primary = (math.isfinite(packet.pressure_pa)
+                     and math.isfinite(packet.temperature_c))
+    return packet, valid_primary
+\end{lstlisting}
+The draft's validation exercises a valid 40-byte packet and malformed length, identifier and CRC cases against the local decoder. This only verifies the small example and wire API; it does not validate the RF receiver, full software stack or primary mission. The result is recorded separately in the draft verification record.
+
+\tagline{Next evidence gate}
+
+Bring up the assembled board and Pi together; capture temperature/pressure, camera-trigger and IMU timing traces; meter representative loads; demonstrate telemetry with the Pi unavailable; then run real-image replay and supervised field tests. Retain precise build/configuration revisions, instrument information and raw data. Historical test counts must not substitute for these tasks.
+\clearpage
+
+% APPENDIX D
+\section{Ground support equipment detail}
+Supports main section 4.4. \textbf{Requirements:} receive the 1 Hz 40-byte packet (869.525 MHz, SF7, 125 kHz, CR4/5, CRC, private sync word); log, derive altitude and plot; survive bad packets; follow a Rule 14 change across nine channels (869.4625--869.5875 MHz); show the landing position; and work all day without mains or internet. Items are \textbf{selected, not bought or tested}. Prices are 24 Nov 2026 listings or estimates. The school pays; the cost is excluded from the \pounds400 flight budget. \src{G1, G2, L8, L10, W1}
+
+{\footnotesize\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\linewidth}{@{}P{38mm}P{14mm}Y@{}}
+\toprule\textbf{Item} & \textbf{Cost} & \textbf{Justification and alternatives rejected} \\\midrule
+2$\times$ Waveshare Pico-LoRa-SX1262-868M; 1 extra Pico & \pounds34 & Same SX1262 transceiver as the flight E22-900M22S, so modem settings and sync word match by construction. Plugs onto the kit-supplied ground Pico with no surface-mount soldering. \emph{Rejected:} the kit RFM96 (433 MHz, wrong band); E22-900T22U USB dongle (Ebyte UART firmware, 1 MHz channel grid from 850.125 MHz, cannot tune to 869.525 MHz or set the sync word); a second bare E22 (fine-pitch soldering). Backup: Heltec LoRa 32 V3 (SX1262 with a screen). \\
+2$\times$ 3 dBi 868 MHz SMA omni; 2--3 m pole and tripod & \pounds45 & The primary antenna needs no aiming during the 30--40 s descent. Raising it from 1 m to 2 m adds about 6 dB once the CanSat has landed (calculated), and keeps it above spectators. The second omni is a spare. \\
+1$\times$ 868 MHz Yagi (about 9 dBi), 1--2 m low-loss coax & \pounds50--85 & Fitted to receiver B, with a different polarisation from receiver A. It covers the overhead null shared by the vertical flight and ground antennas, and gives direction finding after landing. Thin RG-174 coax loses about 1 dB/m, so it is avoided. \\
+Laptop and software & School & Pico bridge firmware (RadioLib) sends each packet with time, RSSI and SNR over USB to a Python program built on the tested decoder and ground model. Raw bytes and CSV are saved; bad CRCs are counted and skipped; both receivers are merged by sequence number; plots are live. Tested offline. \\
+Power bank (20 Ah USB-C PD); USB stick & \pounds30 & 3 h pad wait plus flight with no mains; an independent copy of the raw logs. \\
+ST-Link V3 and SWD lead & \pounds12 & Rule 14 fallback: rebuild with a new frequency and reflash; field firmware recovery. \\
+RTL-SDR V4 (optional) & \pounds40--80 & Independent spectrum view. 869.525 MHz is also the default European Meshtastic hobby channel (to be confirmed), so we check the channel before declaring it and can move to 869.4625 or 869.5875 MHz. \\
+Handheld anemometer; kit BMP280 at ground & \pounds20 & Surface wind anchors the lowest layer of the secondary-mission wind profile. Ground pressure logged during flight corrects altitude for weather drift. \\
+Charger, spare pack, scale, 66$\times$115 mm gauge, tools, phone with offline map & \pounds20 & Mass and size checks, field repairs, and navigation to the last downlinked GNSS/TRN position. \\
+\bottomrule
+\end{tabularx}}
+\smallskip
+Estimated new spend: \textbf{about \pounds180--300}.
+
+\tagline{Link budget (calculated; antenna and loss values assumed)}
+Transmit power 14 dBm; flight antenna net $-3$ dBi inside the can; ground omni $+2$ dBi (3 dBi rated, derated for mounting); cable $-1$ dB. Sensitivity is about $-121$ dBm at SF7/125 kHz (W1; to be confirmed in the Semtech datasheet). Free-space loss is $20\log_{10}d + 31.2$ dB, with $d$ in metres. Landed cases use plane-earth loss, $40\log_{10}d - 20\log_{10}(h_t h_r)$, with $h_t=0.1$ m and $h_r=2$ m.
+{\footnotesize\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}Y *{6}{P{16mm}}@{}}
+\toprule\textbf{Case} & \textbf{Descent 0.5 km} & \textbf{Descent 1 km} & \textbf{Descent 2 km} & \textbf{Landed 0.5 km, omni} & \textbf{Landed 1 km, omni} & \textbf{Landed 1 km, Yagi} \\\midrule
+Path loss & 85 dB & 91 dB & 97 dB & 122 dB & 134 dB & 134 dB \\
+Received & $-73$ dBm & $-79$ dBm & $-85$ dBm & $-110$ dBm & $-122$ dBm & $-115$ dBm \\
+Margin & 48 dB & 42 dB & 36 dB & 11 dB & about 0 dB & about 6 dB \\
+\bottomrule
+\end{tabularx}}
+\smallskip
+Conclusion: the omni is enough for the primary mission, with margin for nulls and fading. The Yagi and mast are for recovery, not for the descent link. Effective radiated power is about 25 mW, against a 500 mW limit. The 500 m range test and a landed-CanSat test at 0.5 and 1 km will replace these figures. \src{R1, L10}
+\clearpage
+
+% APPENDIX E
+\section{Mechanical design detail}
+Supports main section 4.1. All values are \textbf{calculated} by \pathref{sim/mechanical/layout.py}; its 6 unit checks pass (run 26 Nov 2026), and results are in \pathref{sim/mechanical/results/2026-11-26-layout/layout.json}. The calculation uses vendor dimensions, the current MAIN KiCad outline (40 $\times$ 60 mm, all parts on the top face) and the design choices below. Nothing is measured. Full record: \pathref{wiki/hardware/mechanical_design.md}. \src{L5, L7, L11}
+
+\tagline{Height stack, bottom up (rule 1: 115 mm)}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}P{22mm}Y P{17mm}P{18mm}@{}}
+\toprule\textbf{z (mm)} & \textbf{Item} & \textbf{Thickness} & \textbf{Basis} \\\midrule
+0.0--2.5 & Bottom bulkhead; PC window in a 1.5 mm counterbore, outer face recessed 1.0 mm & 2.5 & design \\
+2.5--3.0 & Air gap, window to lens & 0.5 & design \\
+3.0--33.0 & Optical stack, lens front to the back of the camera board (body listed 19.8 mm deep, lens 18 mm long, adapter depth unpublished) & 30.0 & \textbf{assumed} \\
+33.0--35.0 & Cradle floor (thickness set by the landing case below) & 2.0 & design \\
+35.0--103.8 & Battery 67.8 mm plus 0.5 mm foam each end & 68.8 & vendor \\
+103.8--105.4 & RF board, all parts on the top face & 1.6 & design \\
+105.4--112.8 & GNSS patch, 25.1 $\times$ 25.1 $\times$ 7.4 mm & 7.4 & vendor \\
+112.8--113.4 & Top-bulkhead skin over the patch (three 0.2 mm layers) & 0.6 & design \\
+\textbf{Total} & \textbf{1.6 mm under the limit}. A measured optical stack above 31.6 mm fails the height. & \textbf{113.4} & \\
+\bottomrule
+\end{tabularx}}
+
+\tagline{Plan clearances and outline limits (rule 2; 64.0 mm OD, 62.0 mm bore)}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}Y P{16mm} Y P{16mm}@{}}
+\toprule\textbf{Check} & \textbf{mm} & \textbf{Check} & \textbf{mm} \\\midrule
+MAIN part corner to sleeve & 2.8 & Pi part corner to sleeve & 6.7 \\
+MAIN edge to rod boss & 1.0 & POWER part corner to sleeve & 2.2 \\
+POWER edge to rod boss & 1.0 & Rod boss to sleeve & 1.9 \\
+Duct wall to MAIN parts & 6.0 & Radio antenna carrier to Pi parts & 9.4 \\
+Camera corner to sleeve & 4.1 & Camera edge to bay post & 2.0 \\
+\bottomrule
+\end{tabularx}}
+\textbf{Design limits for the electrical owners}, which stay valid only if these are met:
+\begin{itemize}
+\item \textbf{RF:} a 58 mm disc with four rod notches at $r=26.6$ mm and a duct notch at $+y$. All parts go on the top face, no taller than 5.5 mm, with the patch in the centre.
+\item \textbf{POWER:} 18 $\times$ 60 mm or less, single-sided, parts 3 mm or less.
+\item \textbf{MAIN:} four M2 holes on the 40 $\times$ 60 mm outline; the current holes lie off the board.
+\item \textbf{Cabling:} the shortest available Pi Zero CSI cable.
+\end{itemize}
+Clearances of 1.0 mm need a CAD interference check before printing.
+
+\tagline{Structure mass (rule 3)}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}Y P{18mm}Y P{18mm}@{}}
+\toprule\textbf{Printed PETG part} & \textbf{g} & \textbf{Other mechanical} & \textbf{g} \\\midrule
+Sleeve with duct walls (1.0 mm) & 30.2 & 4 M3 nylon rods + 8 nuts & 3.2 \\
+Bottom bulkhead + 4 posts & 8.7 & 14 nylon board/camera screws & 2.1 \\
+Battery cradle (lightened walls) & 15.8 & PC window & 1.3 \\
+Radio antenna carrier & 2.3 & Foam pads, vent filters & 0.6 \\
+Top bulkhead & 8.3 & Dyneema bridle loop & 0.4 \\
+\textbf{Total} (allocation 65.2) & \textbf{65.3} & \textbf{Total} (allocation 9.9) & \textbf{7.6} \\
+\bottomrule
+\end{tabularx}}
+The structure fits inside the 11 October budget's allocation, so its 335 g expectation is unchanged. Levers if weighing is high: board-level camera ($\approx$28 g), smaller cells ($\approx$30 g), 0.8 mm sleeve ($\approx$6 g).
+
+\tagline{Load cases (assumed design strengths: flat-printed PETG 40 MPa; wet nylon-66 M3 rod 250 N)}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}Y P{16mm}Y P{24mm}@{}}
+\toprule\textbf{Case} & \textbf{Load} & \textbf{Member} & \textbf{Result} \\\midrule
+20 g launch, whole can (0.335 kg) & 65.7 N & Bottom rim bearing on rocket floor & 0.03 MPa \\
+20 g launch, battery & 19.6 N & 2.0 mm floor, 20.5 mm fixed span & 1.3 MPa, SF 30 \\
+20 g launch, camera (54 g) hanging & 10.6 N & 4 $\times$ M2.5 nylon screws & SF $>$60 \\
+Rule 9, all on one bridle point & 50 N & Top-bulkhead bridge 3.5 $\times$ 8 $\times$ 2 mm & 8.2 MPa, SF 4.9 \\
+Rule 9, carried by two rods & 25 N each & M3 nylon rod & SF 10 \\
+Landing 11 m/s, 50 / 25 / 10 mm stop & 121 / 242 / 605 N & Battery on 2.0 mm floor & SF 4.8 / 2.4 / 1.0 \\
+\bottomrule
+\end{tabularx}}
+Deceleration is $a=v^2/2s$: 123, 247 and 617 g for the three stops. At 1.5 mm the floor's SF on grass would be only 1.4, so the floor is 2.0 mm. A hard landing can still crack printed parts, so the design aims for no loose parts and surviving logs. The calculations are screening only; rules 9 and 11 are verified by the Section 5 tests (60 N for 30 s; 20 g retention) and a drop onto grass.
+
+\tagline{Assembly and field access}
+
+\begin{itemize}[itemsep=1pt]
+\item \textbf{Assembly order:} camera onto the cradle floor; MAIN, Pi and POWER onto the cradle walls; cradle onto the bottom-bulkhead posts; rods in; sleeve slid down. The sleeve's top-open slot passes the switch. Then the pack, RF board and top bulkhead, with 4 nuts in counterbores.
+\item \textbf{Battery swap (rule 6):} remove the 4 nuts; lift the top bulkhead with the bridle still attached; lift the RF board on its FFC and antenna cable; unplug the XT30; lift the pack out. Spares are charged outside the can under supervision.
+\item \textbf{Recovery data:} the Pi's SD slot faces up and is reached the same way.
+\end{itemize}
+\clearpage
+
+% APPENDIX F
+\section{References and AI-use register}
+\small
+All sources were consulted on \textbf{14 November 2026} unless a different historical date is stated. Local paths identify the current working-tree documents; HEAD alone does not contain every source. \textbf{G1/G2 take precedence over older project rule descriptions.}
+\begin{description}[leftmargin=10mm,labelwidth=8mm,itemsep=3pt,topsep=3pt]
+\item[G1] ESERO-UK, \emph{Preliminary Design Review Report Guidance}, Drive file added/modified 2 Nov 2026. \href{https://drive.google.com/file/d/1hNw26tLk7Iz-TagNiDK-bo2z6jWvUOva/view}{PDR guidance.pdf}. Five pages; six-section structure, anonymity, AI references and 8 + 10 page limits.
+\item[G2] ESERO-UK, \emph{UK CanSat Competition Guidelines 2026--27}, Drive copy modified 2 Nov 2026. \href{https://drive.google.com/file/d/1CqrLnBajyVfQ7YMIJLVT1tdNgBAfVKk6/view}{2026 CANSAT regs.pdf}. Requirements p.6; deadlines, missions and report/template rules.
+\item[R1] Ofcom, \emph{UK Interface Requirement IR2030}, published 23 Oct 2026; IR2030/1/19, printed pp.13--14. \href{https://www.ofcom.org.uk/siteassets/resources/documents/spectrum/interface-requirements/ir-2030.pdf}{Official document}. Band/airborne/ERP/duty conditions checked; article emissions not certified.
+\item[L1] Local report plan, 2 Nov 2026: \pathref{BOTS/PLANS/PDR_2026-27_PLAN.md}; current context in \pathref{BOTS/PLANS/STATUS.md} and \pathref{BOTS/PLANS/DECISIONS.md}.
+\item[L2] \emph{Current mission and hardware baseline}, 13 Oct alignment plus later allocation/rules notes: \pathref{wiki/mission/design_baseline.md}.
+\item[L3] Mission proposal, including T1--T4 and S1--S4: \pathref{wiki/mission/trn_secondary_mission_proposal.md}. Current navigation rationale; targets remain unproved.
+\item[L4] \emph{Flight software implementation report}, 28 Oct / 29 Oct cross-check: \pathref{wiki/software/flight_software.md}, especially sections 8--9. Reported evidence, not new target verification.
+\item[L5] \pathref{wiki/hardware/board_bom_summary.md} (22 Oct allocation, restart warning); \pathref{wiki/hardware/flight_computer_bom.md}; current \pathref{pcb/} and \pathref{cad/} filenames. No fabricated/assembled state inferred.
+\item[L6] \pathref{wiki/software/stm32_pi_link_protocol.md}; \pathref{code/cansat/link.py}. Timing, framing, integrals and validity rules.
+\item[L7] \emph{Mass, power and descent budget}, retained 11 Oct model: \pathref{wiki/hardware/mass_power_budget.md}; implementation \pathref{sim/systems/budget.py}. Assumptions and synthetic uncertainties, not measurements.
+\item[L8] \pathref{code/cansat/telemetry.py}. Current 40-byte reference codec; do not confuse with the serial link's 32-byte Nav payload.
+\item[L9] \pathref{wiki/regulations_2026-27_changes.md}, 2 Nov; \pathref{code/firmware/stm32/app/config.h}. Current season comparison and compile-time radio setting.
+\item[L10] \pathref{wiki/hardware/ground_support_equipment.md}, 24 Nov 2026. Ground equipment selection and link budget.
+\item[L11] \pathref{wiki/hardware/mechanical_design.md} and \pathref{sim/mechanical/layout.py}, 26 Nov 2026. Preliminary layout, height stack, clearances, structure mass and load cases; calculated, not measured. Camera depth: \href{https://www.raspberrypi.com/products/raspberry-pi-global-shutter-camera/}{Raspberry Pi GS camera} (retailer-listed 19.8 mm); patch: \href{https://www.farnell.com/datasheets/2646977.pdf}{Taoglas AGGP.25F datasheet}, 25.1 $\times$ 25.1 $\times$ 7.4 mm.
+\item[W1] \href{https://www.waveshare.com/wiki/Pico-LoRa-SX1262-868M}{Waveshare Pico-LoRa-SX1262-868M wiki}, 24 Nov 2026; SX1262 sensitivity from a module datasheet, to be confirmed.
+\end{description}
+\tagline{AI attribution / this entire preliminary report}
+\begin{tabularx}{\linewidth}{@{}P{31mm}P{26mm}Y@{}}
+\toprule\textbf{Tool / model} & \textbf{Date used} & \textbf{Scope and responsibility} \\\midrule
+OpenAI Codex / GPT-6.1 Sol & 14 Nov 2026 & Draft prose, structure, conceptual TikZ diagrams, calculations, code sketch, LaTeX and layout verification. All report sections AI-assisted; students must verify and take ownership. \\
+Claude Opus 5.5 (Claude Code) & 24--25 Nov 2026 & Section 4.4 and Appendix D: ground equipment research and link budget. \\
+Claude Opus 5.5 (Claude Code) & 26 Nov 2026 & Section 4.1 and Appendix E: mechanical layout, to-scale drawings, materials choices, calculation script and load cases. Students must check and own the design. \\
+OpenAI Codex / GPT-6 Luna & 14 Nov 2026 & Read-only evidence investigation for software, budget and physical-build gaps; main drafter checked findings. \\
+Earlier project AI assistance & Historical dates incomplete & Existing proposal, code and simulations are AI-assisted in project records. This register is not a complete retrospective audit: add actual tools/dates before submission. \\
+\bottomrule
+\end{tabularx}
+\smallskip
+No external component photographs or borrowed illustrations appear. New conceptual diagrams are attributed above. A separate issued template, imagery licences and historical AI/source dates still require confirmation. Preliminary baseline: \texttt{702439e456775dc6e8673f02be7a0e1375dcf61a} plus existing uncommitted local work; no hardware tests or costly simulation reruns were performed for this draft.
+\end{document}

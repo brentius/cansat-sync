@@ -21,6 +21,51 @@ static void run(double begin,double end)
 }
 static void send(uint8_t id,const uint8_t *p,size_t n)
 { uint8_t wire[255]; size_t z=cs_link_encode(&scenario.encoder,wire,sizeof wire,id,p,n); CS_CHECK(board_sitl_pi_receive(wire,z)); app_poll(&app); }
+/* ------------------------------------------- CS-AIR v2 uplink test harness */
+typedef struct {
+    cs_reply_t reply[16];
+    unsigned count;
+    unsigned telemetry;
+} radio_capture_t;
+static radio_capture_t capture;
+static void capture_radio(void *ctx,int channel,const uint8_t *p,size_t n)
+{
+    radio_capture_t *c=ctx;
+    if(channel!=BOARD_SITL_RADIO) return;
+    if(n==CS_TELEMETRY_SIZE && p[0]==CS_TELEMETRY_MAGIC) { c->telemetry++; return; }
+    if(n==CS_REPLY_SIZE && p[0]==CS_REPLY_MAGIC && c->count<16u &&
+       cs_reply_decode(&c->reply[c->count],p,n)) c->count++;
+}
+static void radio_test_start(void)
+{
+    start(65536); memset(&capture,0,sizeof capture);
+    scenario.capture=capture_radio; scenario.capture_ctx=&capture;
+}
+static const cs_reply_t *captured(unsigned i) { return &capture.reply[i]; }
+static size_t build_cmd(uint8_t *wire,uint8_t seq,uint8_t epoch,uint8_t opcode,uint8_t flags,
+                        uint8_t token,uint32_t arg)
+{
+    cs_cmd_t c;
+    memset(&c,0,sizeof c);
+    c.cmd_seq=seq; c.epoch_target=epoch; c.opcode=opcode; c.cmd_flags=flags; c.token=token;
+    c.arg[0]=(uint8_t)arg; c.arg[1]=(uint8_t)(arg>>8); c.arg[2]=(uint8_t)(arg>>16); c.arg[3]=(uint8_t)(arg>>24);
+    return cs_cmd_encode(wire,CS_CMD_SIZE,&c);
+}
+/* Wait for the Slot R1 window, then deliver the uplink frame into it. */
+static bool inject(const uint8_t *wire,size_t n,int8_t rssi_dbm,int8_t snr_q2)
+{
+    for(unsigned i=0;i<60000u;i++) {
+        app_run_once(&app);
+        if(board_radio_receiving()) return board_sitl_radio_receive(wire,n,rssi_dbm,snr_q2,false);
+    }
+    return false;
+}
+static bool await_replies(unsigned n)
+{
+    for(unsigned i=0;i<60000u;i++) { app_run_once(&app); if(capture.count>=n) return true; }
+    return false;
+}
+static void run_polls(unsigned n) { for(unsigned i=0;i<n;i++) app_run_once(&app); }
 static void mount_independent_primary(void)
 {
     start(BOARD_SITL_FLASH_MAX); scenario.pi_enabled=false; scenario.gnss_enabled=false;
@@ -87,6 +132,289 @@ static void late_pi_heartbeat_recovers_on_powered_pad(void)
     run(120,122); CS_CHECK_EQ(app.fsm.state,CS_ASCENT);
     CS_CHECK(board_pi_powered() && app.pi_alive);
     CS_CHECK_EQ_U(board_sitl_stats()->power_order_errors,0);
+}
+/* Slot R1 PING on every diagnostic page, echo token and link counters. */
+static void radio_ping_pages_and_token(void)
+{
+    radio_test_start(); run(0,2);
+    CS_CHECK_EQ(app.fsm.state,CS_PAD);
+    memset(&capture,0,sizeof capture);
+    uint8_t wire[CS_CMD_SIZE];
+    CS_CHECK_EQ_U(build_cmd(wire,1,board_epoch(),CS_OP_PING,CS_CMD_REQ_REPLY,0x42,CS_PAGE_SYS_HEALTH),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-70,20));
+    CS_CHECK(await_replies(1));
+    {
+        const cs_reply_t *r=captured(0);
+        CS_CHECK_EQ_U(r->cmd_seq_echo,1); CS_CHECK_EQ_U(r->status,CS_STATUS_OK);
+        CS_CHECK_EQ_U(r->epoch,board_epoch()); CS_CHECK_EQ_U(r->page_id,CS_PAGE_SYS_HEALTH);
+        CS_CHECK_EQ_U(r->token_reply,(uint8_t)(0x42^CS_TOKEN_XOR)); CS_CHECK_EQ_U(r->errsum,0);
+        CS_CHECK_EQ(r->rx_rssi_dbm,-70); CS_CHECK_EQ(r->rx_snr_q2,20);
+        CS_CHECK_EQ_U(app.rx_cmd_count,1); CS_CHECK_EQ_U(app.last_cmd_seq,1); CS_CHECK(app.cmd_ack_toggle);
+    }
+    {   /* Page 0 must carry the live health word, pack voltage and misr32. */
+        cs_config_digest_t d; cs_reply_t expected;
+        app_build_status(&app,&app.status);
+        memset(&d,0,sizeof d);
+        d.frequency_hz=app.active_freq_hz; d.sf=app.active_sf; d.power_dbm=app.active_power_dbm;
+        d.epoch=board_epoch(); d.last_cmd_seq=app.last_cmd_seq;
+        d.baseline_cpa=isfinite(app.fsm.baseline_pa)&&app.fsm.baseline_pa>0?
+                       (uint32_t)(app.fsm.baseline_pa*100.0+0.5):UINT32_MAX;
+        d.origin_lat=app.origin_valid?app.origin_lat:INT32_MIN;
+        d.origin_lon=app.origin_valid?app.origin_lon:INT32_MIN;
+        d.origin_h_mm=app.origin_valid?app.origin_h:INT32_MIN;
+        d.trig_period_ms=(uint16_t)(app.trigger_requested_period/1000u);
+        d.trig_pulse_us=app.trigger_requested_pulse;
+        cs_reply_init(&expected);
+        cs_reply_pack_sys_health(&expected,app.status.health,board_battery_mv(),cs_config_misr32(&d));
+        CS_CHECK_MEM(captured(0)->data,expected.data,8);
+        CS_CHECK_EQ_U(captured(0)->data[0],(uint8_t)(app.status.health&0xffu));
+    }
+    /* Page 1: Pi link counters and remaining duty budget. */
+    CS_CHECK_EQ_U(build_cmd(wire,2,board_epoch(),CS_OP_PING,CS_CMD_REQ_REPLY,0x00,CS_PAGE_LINK_STATS),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-55,12)); CS_CHECK(await_replies(2));
+    {
+        const cs_reply_t *r=captured(1);
+        CS_CHECK_EQ_U(r->status,CS_STATUS_OK); CS_CHECK_EQ_U(r->page_id,CS_PAGE_LINK_STATS);
+        CS_CHECK_EQ_U(r->cmd_seq_echo,2); CS_CHECK_EQ_U(r->token_reply,CS_TOKEN_XOR);
+        CS_CHECK_EQ_U(r->data[0],(uint8_t)((uint16_t)app.rx.stats.crc&0xffu));
+        CS_CHECK_EQ_U(r->data[1],(uint8_t)(((uint16_t)app.rx.stats.crc>>8)&0xffu));
+        CS_CHECK_EQ(r->data[5],(uint8_t)board_mcu_temp_c());
+        CS_CHECK(r->data[6]||r->data[7]);
+    }
+    /* Page 2: active carrier, channel index, power and command count. */
+    CS_CHECK_EQ_U(build_cmd(wire,3,board_epoch(),CS_OP_PING,CS_CMD_REQ_REPLY,0x11,CS_PAGE_RADIO_CFG),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-60,8)); CS_CHECK(await_replies(3));
+    {
+        const cs_reply_t *r=captured(2);
+        CS_CHECK_EQ_U(r->status,CS_STATUS_OK); CS_CHECK_EQ_U(r->page_id,CS_PAGE_RADIO_CFG);
+        CS_CHECK_EQ_U(r->data[0],(uint8_t)(app.active_freq_hz&0xffu));
+        CS_CHECK_EQ_U(r->data[1],(uint8_t)((app.active_freq_hz>>8)&0xffu));
+        CS_CHECK_EQ_U(r->data[4],app.active_ch);
+        CS_CHECK_EQ(r->data[5],(uint8_t)app.active_power_dbm);
+        CS_CHECK_EQ_U(r->data[6],3); /* three accepted commands so far */
+    }
+    /* Page 3: predictor comparison (inertial-only predictors are NA). */
+    CS_CHECK_EQ_U(build_cmd(wire,4,board_epoch(),CS_OP_PING,CS_CMD_REQ_REPLY,0x77,CS_PAGE_NAV_COMPARISON),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-61,9)); CS_CHECK(await_replies(4));
+    {
+        const cs_reply_t *r=captured(3);
+        int16_t gps_e=(int16_t)((uint16_t)r->data[0]|(uint16_t)r->data[1]<<8);
+        int16_t imu_e=(int16_t)((uint16_t)r->data[4]|(uint16_t)r->data[5]<<8);
+        CS_CHECK_EQ_U(r->status,CS_STATUS_OK); CS_CHECK_EQ_U(r->page_id,CS_PAGE_NAV_COMPARISON);
+        CS_CHECK_EQ(gps_e,app.packet.pred_e); CS_CHECK_EQ(imu_e,INT16_MIN);
+        CS_CHECK_EQ_U(r->token_reply,(uint8_t)(0x77^CS_TOKEN_XOR));
+    }
+    /* TELEM byte 7 carries the phase, the acknowledged-command toggle (four
+     * accepted commands: even parity) and errsum_nz. */
+    app_build_packet(&app,&app.packet);
+    CS_CHECK_EQ_U(app.packet.state&CS_STATE_PHASE_MASK,CS_PAD);
+    CS_CHECK(!app.cmd_ack_toggle);
+    CS_CHECK_EQ_U(app.packet.state&CS_STATE_CMD_TOGGLE,0);
+    CS_CHECK_EQ_U(app.packet.state&CS_STATE_ERRSUM_NZ,0);
+    CS_CHECK_EQ_U(app.rx_cmd_count,4);
+}
+/* Flight-Phase Contract and epoch gate refusals (protocol section 7). */
+static void radio_contract_and_epoch_rejection(void)
+{
+    radio_test_start(); run(0,1);
+    board_sitl_inputs()->accel_v[2]=60;
+    for(unsigned i=0;i<1000u;i++) app_run_once(&app);
+    CS_CHECK_EQ(app.fsm.state,CS_ASCENT);
+    uint8_t wire[CS_CMD_SIZE];
+    /* A state-mutating command is refused during ASCENT. */
+    CS_CHECK_EQ_U(build_cmd(wire,1,board_epoch(),CS_OP_SET_RADIO_STAGE,CS_CMD_REQ_REPLY,0x21,
+                            (uint32_t)8u|(7u<<8)|(14u<<16)|(5u<<24)),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-80,4)); CS_CHECK(await_replies(1));
+    CS_CHECK_EQ_U(captured(0)->status,CS_STATUS_CONTRACT_VIOLATION);
+    CS_CHECK_EQ_U(captured(0)->errsum&CS_ERR_CONTRACT,CS_ERR_CONTRACT);
+    /* A refused command falls back to the default SYS_HEALTH diagnostic page. */
+    CS_CHECK_EQ_U(captured(0)->page_id,CS_PAGE_SYS_HEALTH);
+    CS_CHECK(app.radio_errsum&CS_ERR_CONTRACT); CS_CHECK(!app.trial_active);
+    CS_CHECK_EQ_U(app.rx_cmd_count,0); CS_CHECK_EQ_U(app.last_cmd_seq,0);
+    CS_CHECK_EQ_U(app.active_ch,CS_RADIO_DEFAULT_CH);
+    /* The epoch gate runs first: a stale target is not a contract refusal. */
+    CS_CHECK_EQ_U(build_cmd(wire,2,(uint8_t)(board_epoch()+7u),CS_OP_SET_RADIO_STAGE,CS_CMD_REQ_REPLY,0x22,0),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-80,4)); CS_CHECK(await_replies(2));
+    CS_CHECK_EQ_U(captured(1)->status,CS_STATUS_EPOCH_MISMATCH);
+    CS_CHECK_EQ_U(captured(1)->errsum&CS_ERR_CONTRACT,CS_ERR_CONTRACT);
+    /* Read-only PING is legal in flight, including the epoch wildcard. */
+    CS_CHECK_EQ_U(build_cmd(wire,3,0,CS_OP_PING,CS_CMD_REQ_REPLY,0x23,CS_PAGE_SYS_HEALTH),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-80,4)); CS_CHECK(await_replies(3));
+    CS_CHECK_EQ_U(captured(2)->status,CS_STATUS_OK);
+    CS_CHECK_EQ_U(captured(2)->epoch,board_epoch());
+    CS_CHECK_EQ_U(app.rx_cmd_count,1);
+    CS_CHECK(app.fsm.state==CS_ASCENT || app.fsm.state==CS_DESCENT);
+}
+/* Rule 14: two-phase transactional retune, commit and automatic rollback. */
+static void radio_retune_commit_and_rollback(void)
+{
+    radio_test_start(); run(0,2);
+    memset(&capture,0,sizeof capture);
+    uint8_t wire[CS_CMD_SIZE];
+    CS_CHECK_EQ_U(build_cmd(wire,1,board_epoch(),CS_OP_SET_RADIO_STAGE,
+                            (uint8_t)(CS_CMD_REQ_REPLY|CS_CMD_PERSIST),0x42,
+                            (uint32_t)8u|(7u<<8)|(14u<<16)|(APP_RADIO_TRIAL_DEFAULT_S<<24)),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-66,16)); CS_CHECK(await_replies(1));
+    CS_CHECK_EQ_U(captured(0)->status,CS_STATUS_STAGE_ARMED);
+    CS_CHECK_EQ_U(captured(0)->page_id,CS_PAGE_RADIO_CFG);
+    CS_CHECK_EQ_U(captured(0)->token_reply,(uint8_t)(0x42^CS_TOKEN_XOR));
+    CS_CHECK(app.trial_active);
+    /* Still on f_old: the armed reply left before the PLL moved. */
+    CS_CHECK_EQ_U(app.active_ch,CS_RADIO_DEFAULT_CH);
+    CS_CHECK_EQ_U(app.active_freq_hz,APP_RADIO_FREQUENCY_HZ);
+    CS_CHECK_EQ_U(app.staged_ch,8); CS_CHECK_EQ_U(app.staged_freq_hz,cs_radio_channel_hz(8));
+    CS_CHECK_EQ_U(app.saved_ch,CS_RADIO_DEFAULT_CH);
+    /* TRIAL_LISTEN: silent, no 1 Hz TELEM, while the window stays open. */
+    unsigned telemetry=capture.telemetry;
+    run_polls(400);
+    CS_CHECK(app.trial_active); CS_CHECK_EQ_U(capture.telemetry,telemetry);
+    CS_CHECK(board_radio_receiving());
+    /* Ground switched to f_new and confirms with the held-out token. */
+    CS_CHECK_EQ_U(build_cmd(wire,2,board_epoch(),CS_OP_CONFIRM_RADIO,CS_CMD_REQ_REPLY,0x42,
+                            CS_CONFIRM_RADIO_MAGIC),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-64,14)); CS_CHECK(await_replies(2));
+    CS_CHECK_EQ_U(captured(1)->status,CS_STATUS_OK);
+    CS_CHECK_EQ_U(captured(1)->cmd_seq_echo,2);
+    CS_CHECK_EQ_U(captured(1)->token_reply,(uint8_t)(0x42^CS_TOKEN_XOR));
+    CS_CHECK_EQ_U(captured(1)->page_id,CS_PAGE_RADIO_CFG);
+    CS_CHECK(!app.trial_active);
+    CS_CHECK_EQ_U(app.active_ch,8); CS_CHECK_EQ_U(app.active_freq_hz,cs_radio_channel_hz(8));
+    CS_CHECK_EQ_U(app.rx_cmd_count,2); CS_CHECK_EQ_U(app.last_cmd_seq,2);
+    CS_CHECK_EQ_U(app.radio_errsum,0);
+    /* TELEM resumes on the committed channel. */
+    unsigned before=capture.telemetry;
+    { uint64_t until=board_time_us()+1200000u; while(board_time_us()<until) app_run_once(&app); }
+    CS_CHECK(capture.telemetry>before);
+    /* Committed setting survives a warm reset through backup SRAM. */
+    app_persist_save(&app); board_sitl_warm_reset(BOARD_RESET_WATCHDOG); board_init();
+    CS_CHECK(app_init(&app)); CS_CHECK(app.restored);
+    CS_CHECK_EQ_U(app.active_ch,8); CS_CHECK_EQ_U(app.active_freq_hz,cs_radio_channel_hz(8));
+    CS_CHECK_EQ_U(app.last_cmd_seq,2); CS_CHECK(!app.cmd_ack_toggle); CS_CHECK(!app.trial_active);
+    /* Rollback: stage ch 0 for 3 s, withhold CONFIRM_RADIO. */
+    radio_test_start(); run(0,2);
+    memset(&capture,0,sizeof capture);
+    CS_CHECK_EQ_U(build_cmd(wire,1,board_epoch(),CS_OP_SET_RADIO_STAGE,CS_CMD_REQ_REPLY,0x99,
+                            (uint32_t)0u|(7u<<8)|(10u<<16)|(3u<<24)),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-70,10)); CS_CHECK(await_replies(1));
+    CS_CHECK_EQ_U(captured(0)->status,CS_STATUS_STAGE_ARMED);
+    CS_CHECK(app.trial_active); CS_CHECK_EQ_U(app.staged_ch,0); CS_CHECK_EQ_U(app.saved_ch,CS_RADIO_DEFAULT_CH);
+    /* A second SET_RADIO_STAGE during the trial is refused, and its reply is
+     * suppressed: nothing may be transmitted on f_new before CONFIRM_RADIO. */
+    CS_CHECK_EQ_U(build_cmd(wire,2,board_epoch(),CS_OP_SET_RADIO_STAGE,CS_CMD_REQ_REPLY,0x9a,
+                            (uint32_t)2u|(7u<<8)|(10u<<16)|(3u<<24)),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-70,10));
+    run_polls(20);
+    CS_CHECK(app.radio_errsum&CS_ERR_CONTRACT);
+    CS_CHECK_EQ_U(app.staged_ch,0); CS_CHECK_EQ_U(app.last_cmd_seq,1);
+    telemetry=capture.telemetry;
+    { uint64_t until=board_time_us()+2500000u; while(board_time_us()<until) app_run_once(&app); }
+    CS_CHECK(app.trial_active);                 /* still inside the 3 s trial */
+    CS_CHECK_EQ_U(capture.telemetry,telemetry); /* zero RF energy on f_new */
+    CS_CHECK_EQ_U(capture.count,1);
+    { uint64_t until=board_time_us()+1000000u; while(board_time_us()<until) app_run_once(&app); }
+    CS_CHECK(!app.trial_active);
+    CS_CHECK_EQ_U(app.active_ch,CS_RADIO_DEFAULT_CH);
+    CS_CHECK_EQ_U(app.active_freq_hz,APP_RADIO_FREQUENCY_HZ);
+    CS_CHECK_EQ_U(app.active_power_dbm,APP_RADIO_POWER_DBM);
+    CS_CHECK(capture.count>=2);
+    if(capture.count>=2) {
+        const cs_reply_t *r=captured(1);
+        CS_CHECK_EQ_U(r->status,CS_STATUS_RETUNE_REVERTED);
+        CS_CHECK_EQ_U(r->cmd_seq_echo,0); CS_CHECK_EQ_U(r->page_id,CS_PAGE_RADIO_CFG);
+        CS_CHECK_EQ_U(r->token_reply,CS_TOKEN_XOR);
+    }
+    CS_CHECK_EQ_U(app.rx_cmd_count,1); /* the unconfirmed stage never committed */
+}
+/* Pad command catalogue, duplicate idempotence and sequence-gap accounting. */
+static void radio_pad_commands_and_duplicates(void)
+{
+    radio_test_start(); run(0,5);
+    memset(&capture,0,sizeof capture);
+    uint8_t wire[CS_CMD_SIZE];
+    /* Re-latch the pad pressure baseline: a +500 Pa step is snapped out. */
+    double before=app.fsm.baseline_pa;
+    board_sitl_inputs()->pressure_pa+=500.0;
+    run_polls(100);
+    CS_CHECK_NEAR(app.fsm.baseline_pa,before,5.0);
+    CS_CHECK_EQ_U(build_cmd(wire,1,board_epoch(),CS_OP_CAL_BARO_ORIGIN,CS_CMD_REQ_REPLY,0x31,1),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(1));
+    CS_CHECK_EQ_U(captured(0)->status,CS_STATUS_OK);
+    CS_CHECK_EQ_U(captured(0)->page_id,CS_PAGE_SYS_HEALTH);
+    CS_CHECK(fabs(before-app.pressure_pa)>400.0);
+    CS_CHECK_NEAR(app.fsm.baseline_pa,app.pressure_pa,50.0);
+    /* Re-latch the GNSS pad origin from a usable fix. */
+    CS_CHECK_EQ_U(build_cmd(wire,2,board_epoch(),CS_OP_CAL_BARO_ORIGIN,CS_CMD_REQ_REPLY,0x32,2),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(2));
+    CS_CHECK_EQ_U(captured(1)->status,CS_STATUS_OK);
+    CS_CHECK(app.origin_valid); CS_CHECK_EQ(app.origin_lat,app.gnss.lat_deg);
+    /* Camera trigger rehearsal, then stop. */
+    CS_CHECK_EQ_U(build_cmd(wire,3,board_epoch(),CS_OP_SET_TRIG_CFG,CS_CMD_REQ_REPLY,0x33,
+                            (uint32_t)200u|(100u<<16)),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(3));
+    CS_CHECK_EQ_U(captured(2)->status,CS_STATUS_OK);
+    CS_CHECK(board_trig_running()); CS_CHECK_EQ_U(app.trigger_requested_period,200000);
+    CS_CHECK_EQ_U(app.trigger_requested_pulse,100);
+    CS_CHECK_EQ_U(build_cmd(wire,4,board_epoch(),CS_OP_SET_TRIG_CFG,CS_CMD_REQ_REPLY,0x34,0),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(4));
+    CS_CHECK_EQ_U(captured(3)->status,CS_STATUS_OK); CS_CHECK(!board_trig_running());
+    /* Recovery beacon override: force on, then mute. */
+    CS_CHECK_EQ_U(build_cmd(wire,5,board_epoch(),CS_OP_SET_BEACON,CS_CMD_REQ_REPLY,0x35,
+                            (uint32_t)1u|(2u<<8)),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(5));
+    CS_CHECK_EQ_U(captured(4)->status,CS_STATUS_OK);
+    run_polls(4); CS_CHECK(board_sitl_stats()->buzzer); CS_CHECK(board_sitl_stats()->leds[0]);
+    CS_CHECK_EQ_U(build_cmd(wire,6,board_epoch(),CS_OP_SET_BEACON,CS_CMD_REQ_REPLY,0x36,
+                            (uint32_t)2u|(2u<<8)),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(6));
+    CS_CHECK_EQ_U(captured(5)->status,CS_STATUS_OK);
+    run_polls(4); CS_CHECK(!board_sitl_stats()->buzzer); CS_CHECK(!board_sitl_stats()->leds[0]);
+    /* Pi PREPARE is forwarded on the wire. */
+    unsigned prepare=scenario.prepare;
+    CS_CHECK_EQ_U(build_cmd(wire,7,board_epoch(),CS_OP_PI_CONTROL,CS_CMD_REQ_REPLY,0x37,
+                            (uint32_t)1u|(5u<<8)),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(7));
+    CS_CHECK_EQ_U(captured(6)->status,CS_STATUS_OK);
+    CS_CHECK_EQ_U(scenario.prepare,prepare+1u);
+    /* RESET_FSM_PAD is LANDED-only: refused on the pad. */
+    CS_CHECK_EQ_U(build_cmd(wire,8,board_epoch(),CS_OP_RESET_FSM_PAD,CS_CMD_REQ_REPLY,0x38,
+                            CS_RESET_PAD_MAGIC),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(8));
+    CS_CHECK_EQ_U(captured(7)->status,CS_STATUS_CONTRACT_VIOLATION);
+    CS_CHECK_EQ(app.fsm.state,CS_PAD); CS_CHECK_EQ_U(app.last_cmd_seq,7);
+    /* From LANDED it unlocks the pad state machine again. */
+    CS_CHECK(cs_fsm_restore(&app.fsm,CS_LANDED,app.fsm.baseline_pa,app.fsm.max_altitude,1.0,2.0,3.0));
+    CS_CHECK_EQ_U(build_cmd(wire,8,board_epoch(),CS_OP_RESET_FSM_PAD,CS_CMD_REQ_REPLY,0x39,
+                            CS_RESET_PAD_MAGIC),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(9));
+    CS_CHECK_EQ_U(captured(8)->status,CS_STATUS_OK);
+    CS_CHECK_EQ(app.fsm.state,CS_PAD); CS_CHECK_EQ_U(app.last_cmd_seq,8);
+    unsigned count=app.rx_cmd_count, replies=capture.count;
+    /* Duplicate cmd_seq: no side effects, the cached reply is re-sent. */
+    CS_CHECK_EQ_U(build_cmd(wire,8,board_epoch(),CS_OP_RESET_FSM_PAD,CS_CMD_REQ_REPLY,0x39,
+                            CS_RESET_PAD_MAGIC),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(replies+1u));
+    CS_CHECK_EQ_U(app.rx_cmd_count,count);
+    CS_CHECK_EQ_U(app.last_cmd_seq,8);
+    CS_CHECK_EQ_U(capture.reply[replies].cmd_seq_echo,8);
+    CS_CHECK_EQ_U(capture.reply[replies].status,CS_STATUS_OK);
+    /* A jump in cmd_seq latches ERR_CMD_SEQ_GAP into the sticky errsum. */
+    CS_CHECK_EQ_U(build_cmd(wire,10,board_epoch(),CS_OP_PING,CS_CMD_REQ_REPLY,0x3a,CS_PAGE_SYS_HEALTH),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(replies+2u));
+    CS_CHECK_EQ_U(capture.reply[replies+1u].errsum&CS_ERR_CMD_SEQ_GAP,CS_ERR_CMD_SEQ_GAP);
+    CS_CHECK(app.radio_errsum&CS_ERR_CMD_SEQ_GAP);
+    app_build_packet(&app,&app.packet);
+    CS_CHECK_EQ_U(app.packet.state&CS_STATE_ERRSUM_NZ,CS_STATE_ERRSUM_NZ);
+    /* CLEAR_ERRSUM snapshots, then clears the register. */
+    CS_CHECK_EQ_U(build_cmd(wire,11,board_epoch(),CS_OP_PING,(uint8_t)(CS_CMD_REQ_REPLY|CS_CMD_CLEAR_ERRSUM),
+                            0x3b,CS_PAGE_SYS_HEALTH),CS_CMD_SIZE);
+    CS_CHECK(inject(wire,CS_CMD_SIZE,-72,18)); CS_CHECK(await_replies(replies+3u));
+    CS_CHECK_EQ_U(capture.reply[replies+2u].errsum&CS_ERR_CMD_SEQ_GAP,CS_ERR_CMD_SEQ_GAP);
+    CS_CHECK_EQ_U(app.radio_errsum,0);
+    app_build_packet(&app,&app.packet);
+    CS_CHECK_EQ_U(app.packet.state&CS_STATE_ERRSUM_NZ,0);
+    CS_CHECK_EQ_U(app.packet.state&CS_STATE_PHASE_MASK,(uint8_t)app.fsm.state);
+    /* Ten accepted commands: the toggle is even again while rx_cmd_count grew. */
+    CS_CHECK(!app.cmd_ack_toggle); CS_CHECK(app.rx_cmd_count>=9u);
 }
 static void reset_midflight_and_corruption(void)
 {
@@ -264,8 +592,8 @@ static void rounded_trigger_refresh(uint16_t period_ms,uint16_t pulse_us,
     start(65536); run(0,1); scenario.pi_enabled=false;
     /* Remove synthetic SPI read-time charges for exact timer-boundary checks. */
     board_sitl_inputs()->flash=false;
-    trigger_capture_t capture={0}; cs_link_decoder_init(&capture.decoder,false);
-    scenario.capture=capture_trigger_wire; scenario.capture_ctx=&capture;
+    trigger_capture_t cap={0}; cs_link_decoder_init(&cap.decoder,false);
+    scenario.capture=capture_trigger_wire; scenario.capture_ctx=&cap;
     cs_link_trig_cfg_t cfg={1,1,period_ms,pulse_us}; uint8_t payload[8];
     (void)cs_link_pack_trig_cfg(payload,sizeof payload,&cfg); send(CS_LINK_TRIG_CFG_ID,payload,sizeof payload);
     uint64_t first_tick=board_time_us()+quantum;
@@ -277,29 +605,29 @@ static void rounded_trigger_refresh(uint16_t period_ms,uint16_t pulse_us,
     CS_CHECK_EQ_U(app.frame,0); CS_CHECK(app.trigger_first);
     board_sitl_advance(quantum); app_poll(&app); drain_trigger_wire();
     CS_CHECK_EQ_U(app.frame,1); CS_CHECK(!app.trigger_first);
-    CS_CHECK_EQ_U(capture.count,1);
-    CS_CHECK_EQ_U(capture.messages[0].tick,first_tick);
-    CS_CHECK_EQ_U(capture.messages[0].frame,0); CS_CHECK_EQ_U(capture.messages[0].flags,1);
-    CS_CHECK_EQ_U(capture.messages[0].period_us,actual_period);
-    CS_CHECK_EQ_U(capture.messages[0].pulse_us,actual_pulse);
+    CS_CHECK_EQ_U(cap.count,1);
+    CS_CHECK_EQ_U(cap.messages[0].tick,first_tick);
+    CS_CHECK_EQ_U(cap.messages[0].frame,0); CS_CHECK_EQ_U(cap.messages[0].flags,1);
+    CS_CHECK_EQ_U(cap.messages[0].period_us,actual_period);
+    CS_CHECK_EQ_U(cap.messages[0].pulse_us,actual_pulse);
     /* Queue an edge before receiving the identical refresh: it must survive. */
     board_sitl_set_time(first_tick+actual_period); board_poll();
     send(CS_LINK_TRIG_CFG_ID,payload,sizeof payload); drain_trigger_wire();
     CS_CHECK_EQ_U(board_sitl_stats()->trigger_starts,starts);
     CS_CHECK_EQ_U(board_stats()->trig_dropped,drops);
     CS_CHECK_EQ_U(app.frame,2); CS_CHECK(!app.trigger_first);
-    CS_CHECK_EQ_U(capture.count,2);
-    CS_CHECK_EQ_U(capture.messages[1].tick,first_tick+actual_period);
-    CS_CHECK_EQ_U(capture.messages[1].frame,1); CS_CHECK_EQ_U(capture.messages[1].flags,0);
-    CS_CHECK_EQ_U(capture.messages[1].period_us,actual_period);
-    CS_CHECK_EQ_U(capture.messages[1].pulse_us,actual_pulse);
+    CS_CHECK_EQ_U(cap.count,2);
+    CS_CHECK_EQ_U(cap.messages[1].tick,first_tick+actual_period);
+    CS_CHECK_EQ_U(cap.messages[1].frame,1); CS_CHECK_EQ_U(cap.messages[1].flags,0);
+    CS_CHECK_EQ_U(cap.messages[1].period_us,actual_period);
+    CS_CHECK_EQ_U(cap.messages[1].pulse_us,actual_pulse);
     /* The next falling edge keeps the original phase, down to one microsecond. */
     board_sitl_set_time(first_tick+2u*actual_period-1u); app_poll(&app);
     CS_CHECK_EQ_U(app.frame,2);
     board_sitl_advance(1); app_poll(&app); drain_trigger_wire();
-    CS_CHECK_EQ_U(app.frame,3); CS_CHECK_EQ_U(capture.count,3);
-    CS_CHECK_EQ_U(capture.messages[2].tick,first_tick+2u*actual_period);
-    CS_CHECK_EQ_U(capture.messages[2].frame,2); CS_CHECK_EQ_U(capture.messages[2].flags,0);
+    CS_CHECK_EQ_U(app.frame,3); CS_CHECK_EQ_U(cap.count,3);
+    CS_CHECK_EQ_U(cap.messages[2].tick,first_tick+2u*actual_period);
+    CS_CHECK_EQ_U(cap.messages[2].frame,2); CS_CHECK_EQ_U(cap.messages[2].flags,0);
     scenario.capture=NULL; scenario.capture_ctx=NULL;
 }
 static void rounded_pulse_refresh_keeps_captures_and_phase(void)
@@ -349,4 +677,4 @@ static void trigger_request_rejection_and_restart(void)
     CS_CHECK_EQ_U(board_sitl_stats()->trigger_starts,++starts);
     CS_CHECK_EQ_U(app.frame,0); CS_CHECK(app.trigger_first);
 }
-CS_MAIN(late_pi_heartbeat_recovers_on_powered_pad,mount_independent_primary,full_flight_and_retention,nav_and_sensor_staleness,reset_midflight_and_corruption,warm_reset_ages_radio_airtime,power_on_ignores_backup,temperature_fault_and_duty,triggers_and_shutdown,raw_nor_and_wrap,flash_wrap_protection,low_battery_and_origin_freeze,nav_epoch_gate,trigger_reconfiguration_discards_old_captures,rounded_pulse_refresh_keeps_captures_and_phase,rounded_period_refresh_keeps_captures_and_phase,trigger_request_rejection_and_restart)
+CS_MAIN(late_pi_heartbeat_recovers_on_powered_pad,mount_independent_primary,full_flight_and_retention,nav_and_sensor_staleness,radio_ping_pages_and_token,radio_contract_and_epoch_rejection,radio_retune_commit_and_rollback,radio_pad_commands_and_duplicates,reset_midflight_and_corruption,warm_reset_ages_radio_airtime,power_on_ignores_backup,temperature_fault_and_duty,triggers_and_shutdown,raw_nor_and_wrap,flash_wrap_protection,low_battery_and_origin_freeze,nav_epoch_gate,trigger_reconfiguration_discards_old_captures,rounded_pulse_refresh_keeps_captures_and_phase,rounded_period_refresh_keeps_captures_and_phase,trigger_request_rejection_and_restart)

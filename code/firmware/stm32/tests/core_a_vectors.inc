@@ -3710,65 +3710,358 @@ CS_CHECK_NEAR(msg.u[0],110,4);
 CS_CHECK_NEAR(msg.u[1],-3173,4);
 CS_CHECK_NEAR(msg.u[2],26926,4);
 }
-static void telemetry_vectors(void) { cs_telemetry_t t, d; uint8_t b[40];
+static void telemetry_vectors(void) { cs_telemetry_t tp, td; uint8_t b[40];
 {
 static const uint8_t want[] = {197,0,0,0,0,0,0,0,255,255,0,128,0,128,0,128,0,128,0,128,0,128,0,128,255,255,0,255,0,0,128,0,128,255,255,255,0,255,250,22};
-cs_telemetry_init(&t);
-t.seq = 0;
-t.t_ms = 0;
-t.state = 0;
-t.flags = 0;
-t.pressure_pa = 65535;
-t.temperature_c = -32768;
-t.altitude_m = -32768;
-t.gps_e = -32768;
-t.gps_n = -32768;
-t.gps_u = -32768;
-t.trn_e = -32768;
-t.trn_n = -32768;
-t.trn_major_m = 255;
-t.trn_minor_m = 255;
-t.trn_angle_rad = 0;
-t.protection_m = 255;
-t.landmarks = 0;
-t.pred_e = -32768;
-t.pred_n = -32768;
-t.time_to_go_s = 255;
-t.pred_major_m = 255;
-t.pred_minor_m = 255;
-t.pred_angle_rad = 0;
-t.battery_v = 255;
-CS_CHECK_EQ_U(cs_telemetry_encode(b,sizeof b,&t),40); CS_CHECK_MEM(b,want,40);
-CS_CHECK(cs_telemetry_decode(&d,want,40)); CS_CHECK_EQ_U(cs_telemetry_encode(b,sizeof b,&d),40); CS_CHECK_MEM(b,want,40);
+cs_telemetry_init(&tp);
+tp.seq = 0;
+tp.t_ms = 0;
+tp.state = 0;
+tp.flags = 0;
+tp.pressure_pa = 65535;
+tp.temperature_c = -32768;
+tp.altitude_m = -32768;
+tp.gps_e = -32768;
+tp.gps_n = -32768;
+tp.gps_u = -32768;
+tp.trn_e = -32768;
+tp.trn_n = -32768;
+tp.trn_major_m = 255;
+tp.trn_minor_m = 255;
+tp.trn_angle_rad = 0;
+tp.protection_m = 255;
+tp.landmarks = 0;
+tp.pred_e = -32768;
+tp.pred_n = -32768;
+tp.time_to_go_s = 255;
+tp.pred_major_m = 255;
+tp.pred_minor_m = 255;
+tp.pred_angle_rad = 0;
+tp.battery_v = 255;
+CS_CHECK_EQ_U(cs_telemetry_encode(b,sizeof b,&tp),40); CS_CHECK_MEM(b,want,40);
+CS_CHECK(cs_telemetry_decode(&td,want,40)); CS_CHECK_EQ_U(cs_telemetry_encode(b,sizeof b,&td),40); CS_CHECK_MEM(b,want,40);
 }
 {
 static const uint8_t want[] = {197,255,255,255,255,255,255,247,125,200,44,255,12,0,244,255,255,127,1,128,234,0,133,255,25,8,248,200,255,222,3,154,252,200,4,2,0,138,183,70};
-cs_telemetry_init(&t);
-t.seq = 65535;
-t.t_ms = 4294967295;
-t.state = 7;
-t.flags = 240;
-t.pressure_pa = 51325;
-t.temperature_c = -212;
-t.altitude_m = 12;
-t.gps_e = -12;
-t.gps_n = 32767;
-t.gps_u = -32767;
-t.trn_e = 234;
-t.trn_n = -123;
-t.trn_major_m = 25;
-t.trn_minor_m = 8;
-t.trn_angle_rad = 248;
-t.protection_m = 200;
-t.landmarks = 255;
-t.pred_e = 990;
-t.pred_n = -870;
-t.time_to_go_s = 200;
-t.pred_major_m = 4;
-t.pred_minor_m = 2;
-t.pred_angle_rad = 0;
-t.battery_v = 138;
-CS_CHECK_EQ_U(cs_telemetry_encode(b,sizeof b,&t),40); CS_CHECK_MEM(b,want,40);
-CS_CHECK(cs_telemetry_decode(&d,want,40)); CS_CHECK_EQ_U(cs_telemetry_encode(b,sizeof b,&d),40); CS_CHECK_MEM(b,want,40);
+cs_telemetry_init(&tp);
+tp.seq = 65535;
+tp.t_ms = 4294967295;
+tp.state = 7;
+tp.flags = 240;
+tp.pressure_pa = 51325;
+tp.temperature_c = -212;
+tp.altitude_m = 12;
+tp.gps_e = -12;
+tp.gps_n = 32767;
+tp.gps_u = -32767;
+tp.trn_e = 234;
+tp.trn_n = -123;
+tp.trn_major_m = 25;
+tp.trn_minor_m = 8;
+tp.trn_angle_rad = 248;
+tp.protection_m = 200;
+tp.landmarks = 255;
+tp.pred_e = 990;
+tp.pred_n = -870;
+tp.time_to_go_s = 200;
+tp.pred_major_m = 4;
+tp.pred_minor_m = 2;
+tp.pred_angle_rad = 0;
+tp.battery_v = 138;
+CS_CHECK_EQ_U(cs_telemetry_encode(b,sizeof b,&tp),40); CS_CHECK_MEM(b,want,40);
+CS_CHECK(cs_telemetry_decode(&td,want,40)); CS_CHECK_EQ_U(cs_telemetry_encode(b,sizeof b,&td),40); CS_CHECK_MEM(b,want,40);
 }
+{
+cs_cmd_t c, d; uint8_t wire[12];
+static const uint8_t want[] = {92,1,0,1,1,0,0,0,0,0,41,246};
+memset(&c,0,sizeof c);
+c.cmd_seq=1; c.epoch_target=0; c.opcode=1;
+c.cmd_flags=1; c.token=0;
+c.arg[0]=0;
+c.arg[1]=0;
+c.arg[2]=0;
+c.arg[3]=0;
+CS_CHECK_EQ_U(cs_cmd_encode(wire,sizeof wire,&c),12); CS_CHECK_MEM(wire,want,12);
+CS_CHECK(cs_cmd_decode(&d,want,12));
+CS_CHECK_EQ_U(d.cmd_seq,c.cmd_seq); CS_CHECK_EQ_U(d.epoch_target,c.epoch_target);
+CS_CHECK_EQ_U(d.opcode,c.opcode); CS_CHECK_EQ_U(d.cmd_flags,c.cmd_flags); CS_CHECK_EQ_U(d.token,c.token);
+CS_CHECK_MEM(d.arg,c.arg,4);
+}
+{
+cs_cmd_t c, d; uint8_t wire[12];
+static const uint8_t want[] = {92,2,7,16,5,66,8,7,14,5,220,179};
+memset(&c,0,sizeof c);
+c.cmd_seq=2; c.epoch_target=7; c.opcode=16;
+c.cmd_flags=5; c.token=66;
+c.arg[0]=8;
+c.arg[1]=7;
+c.arg[2]=14;
+c.arg[3]=5;
+CS_CHECK_EQ_U(cs_cmd_encode(wire,sizeof wire,&c),12); CS_CHECK_MEM(wire,want,12);
+CS_CHECK(cs_cmd_decode(&d,want,12));
+CS_CHECK_EQ_U(d.cmd_seq,c.cmd_seq); CS_CHECK_EQ_U(d.epoch_target,c.epoch_target);
+CS_CHECK_EQ_U(d.opcode,c.opcode); CS_CHECK_EQ_U(d.cmd_flags,c.cmd_flags); CS_CHECK_EQ_U(d.token,c.token);
+CS_CHECK_MEM(d.arg,c.arg,4);
+}
+{
+cs_cmd_t c, d; uint8_t wire[12];
+static const uint8_t want[] = {92,3,7,17,1,66,75,79,70,82,4,9};
+memset(&c,0,sizeof c);
+c.cmd_seq=3; c.epoch_target=7; c.opcode=17;
+c.cmd_flags=1; c.token=66;
+c.arg[0]=75;
+c.arg[1]=79;
+c.arg[2]=70;
+c.arg[3]=82;
+CS_CHECK_EQ_U(cs_cmd_encode(wire,sizeof wire,&c),12); CS_CHECK_MEM(wire,want,12);
+CS_CHECK(cs_cmd_decode(&d,want,12));
+CS_CHECK_EQ_U(d.cmd_seq,c.cmd_seq); CS_CHECK_EQ_U(d.epoch_target,c.epoch_target);
+CS_CHECK_EQ_U(d.opcode,c.opcode); CS_CHECK_EQ_U(d.cmd_flags,c.cmd_flags); CS_CHECK_EQ_U(d.token,c.token);
+CS_CHECK_MEM(d.arg,c.arg,4);
+}
+{
+cs_cmd_t c, d; uint8_t wire[12];
+static const uint8_t want[] = {92,4,7,32,3,165,3,0,0,0,197,137};
+memset(&c,0,sizeof c);
+c.cmd_seq=4; c.epoch_target=7; c.opcode=32;
+c.cmd_flags=3; c.token=165;
+c.arg[0]=3;
+c.arg[1]=0;
+c.arg[2]=0;
+c.arg[3]=0;
+CS_CHECK_EQ_U(cs_cmd_encode(wire,sizeof wire,&c),12); CS_CHECK_MEM(wire,want,12);
+CS_CHECK(cs_cmd_decode(&d,want,12));
+CS_CHECK_EQ_U(d.cmd_seq,c.cmd_seq); CS_CHECK_EQ_U(d.epoch_target,c.epoch_target);
+CS_CHECK_EQ_U(d.opcode,c.opcode); CS_CHECK_EQ_U(d.cmd_flags,c.cmd_flags); CS_CHECK_EQ_U(d.token,c.token);
+CS_CHECK_MEM(d.arg,c.arg,4);
+}
+{
+cs_cmd_t c, d; uint8_t wire[12];
+static const uint8_t want[] = {92,5,7,33,5,90,16,39,230,1,209,36};
+memset(&c,0,sizeof c);
+c.cmd_seq=5; c.epoch_target=7; c.opcode=33;
+c.cmd_flags=5; c.token=90;
+c.arg[0]=16;
+c.arg[1]=39;
+c.arg[2]=230;
+c.arg[3]=1;
+CS_CHECK_EQ_U(cs_cmd_encode(wire,sizeof wire,&c),12); CS_CHECK_MEM(wire,want,12);
+CS_CHECK(cs_cmd_decode(&d,want,12));
+CS_CHECK_EQ_U(d.cmd_seq,c.cmd_seq); CS_CHECK_EQ_U(d.epoch_target,c.epoch_target);
+CS_CHECK_EQ_U(d.opcode,c.opcode); CS_CHECK_EQ_U(d.cmd_flags,c.cmd_flags); CS_CHECK_EQ_U(d.token,c.token);
+CS_CHECK_MEM(d.arg,c.arg,4);
+}
+{
+cs_cmd_t c, d; uint8_t wire[12];
+static const uint8_t want[] = {92,6,128,48,1,17,1,60,0,0,148,51};
+memset(&c,0,sizeof c);
+c.cmd_seq=6; c.epoch_target=128; c.opcode=48;
+c.cmd_flags=1; c.token=17;
+c.arg[0]=1;
+c.arg[1]=60;
+c.arg[2]=0;
+c.arg[3]=0;
+CS_CHECK_EQ_U(cs_cmd_encode(wire,sizeof wire,&c),12); CS_CHECK_MEM(wire,want,12);
+CS_CHECK(cs_cmd_decode(&d,want,12));
+CS_CHECK_EQ_U(d.cmd_seq,c.cmd_seq); CS_CHECK_EQ_U(d.epoch_target,c.epoch_target);
+CS_CHECK_EQ_U(d.opcode,c.opcode); CS_CHECK_EQ_U(d.cmd_flags,c.cmd_flags); CS_CHECK_EQ_U(d.token,c.token);
+CS_CHECK_MEM(d.arg,c.arg,4);
+}
+{
+cs_cmd_t c, d; uint8_t wire[12];
+static const uint8_t want[] = {92,7,255,49,1,34,2,10,0,0,253,7};
+memset(&c,0,sizeof c);
+c.cmd_seq=7; c.epoch_target=255; c.opcode=49;
+c.cmd_flags=1; c.token=34;
+c.arg[0]=2;
+c.arg[1]=10;
+c.arg[2]=0;
+c.arg[3]=0;
+CS_CHECK_EQ_U(cs_cmd_encode(wire,sizeof wire,&c),12); CS_CHECK_MEM(wire,want,12);
+CS_CHECK(cs_cmd_decode(&d,want,12));
+CS_CHECK_EQ_U(d.cmd_seq,c.cmd_seq); CS_CHECK_EQ_U(d.epoch_target,c.epoch_target);
+CS_CHECK_EQ_U(d.opcode,c.opcode); CS_CHECK_EQ_U(d.cmd_flags,c.cmd_flags); CS_CHECK_EQ_U(d.token,c.token);
+CS_CHECK_MEM(d.arg,c.arg,4);
+}
+{
+cs_cmd_t c, d; uint8_t wire[12];
+static const uint8_t want[] = {92,8,128,50,4,51,33,68,65,80,217,13};
+memset(&c,0,sizeof c);
+c.cmd_seq=8; c.epoch_target=128; c.opcode=50;
+c.cmd_flags=4; c.token=51;
+c.arg[0]=33;
+c.arg[1]=68;
+c.arg[2]=65;
+c.arg[3]=80;
+CS_CHECK_EQ_U(cs_cmd_encode(wire,sizeof wire,&c),12); CS_CHECK_MEM(wire,want,12);
+CS_CHECK(cs_cmd_decode(&d,want,12));
+CS_CHECK_EQ_U(d.cmd_seq,c.cmd_seq); CS_CHECK_EQ_U(d.epoch_target,c.epoch_target);
+CS_CHECK_EQ_U(d.opcode,c.opcode); CS_CHECK_EQ_U(d.cmd_flags,c.cmd_flags); CS_CHECK_EQ_U(d.token,c.token);
+CS_CHECK_MEM(d.arg,c.arg,4);
+}
+{
+cs_cmd_t c, d; uint8_t wire[12];
+static const uint8_t want[] = {92,1,0,1,1,0,0,0,0,0,41,246};
+static const uint8_t bad_magic[] = {197,9,0,1,0,119,0,0,0,0,136,181};
+memset(&c,0,sizeof c); memset(&d,0,sizeof d);
+CS_CHECK_EQ_U(cs_cmd_encode(wire,sizeof wire,&c),12);
+CS_CHECK(!cs_cmd_decode(&d,want,11)); CS_CHECK(!cs_cmd_decode(&d,want,13));
+CS_CHECK(!cs_cmd_decode(&d,bad_magic,12));
+memcpy(wire,want,12); wire[6]^=0x01; CS_CHECK(!cs_cmd_decode(&d,wire,12));
+memcpy(wire,want,12); wire[11]^=0x80; CS_CHECK(!cs_cmd_decode(&d,wire,12));
+CS_CHECK_EQ_U(cs_cmd_encode(wire,11,&c),0);
+CS_CHECK(!cs_cmd_decode(&d,want,0));
+}
+{
+cs_reply_t r, d; uint8_t wire[19];
+static const uint8_t want[] = {198,1,7,1,65,165,175,32,0,205,171,108,32,120,86,52,18,35,157};
+memset(&r,0,sizeof r);
+r.cmd_seq_echo=1; r.epoch=7; r.status=1;
+r.errsum=65; r.token_reply=165;
+r.rx_rssi_dbm=-81; r.rx_snr_q2=32; r.page_id=0;
+r.data[0]=205;
+r.data[1]=171;
+r.data[2]=108;
+r.data[3]=32;
+r.data[4]=120;
+r.data[5]=86;
+r.data[6]=52;
+r.data[7]=18;
+CS_CHECK_EQ_U(cs_reply_encode(wire,sizeof wire,&r),19); CS_CHECK_MEM(wire,want,19);
+CS_CHECK(cs_reply_decode(&d,want,19));
+CS_CHECK_EQ_U(d.cmd_seq_echo,r.cmd_seq_echo); CS_CHECK_EQ_U(d.epoch,r.epoch);
+CS_CHECK_EQ_U(d.status,r.status); CS_CHECK_EQ_U(d.errsum,r.errsum);
+CS_CHECK_EQ_U(d.token_reply,r.token_reply); CS_CHECK_EQ(d.rx_rssi_dbm,r.rx_rssi_dbm);
+CS_CHECK_EQ(d.rx_snr_q2,r.rx_snr_q2); CS_CHECK_EQ_U(d.page_id,r.page_id);
+CS_CHECK_MEM(d.data,r.data,8);
+}
+{
+cs_reply_t r, d; uint8_t wire[19];
+static const uint8_t want[] = {198,2,7,1,0,231,190,244,1,44,1,7,0,42,251,210,4,117,66};
+memset(&r,0,sizeof r);
+r.cmd_seq_echo=2; r.epoch=7; r.status=1;
+r.errsum=0; r.token_reply=231;
+r.rx_rssi_dbm=-66; r.rx_snr_q2=-12; r.page_id=1;
+r.data[0]=44;
+r.data[1]=1;
+r.data[2]=7;
+r.data[3]=0;
+r.data[4]=42;
+r.data[5]=251;
+r.data[6]=210;
+r.data[7]=4;
+CS_CHECK_EQ_U(cs_reply_encode(wire,sizeof wire,&r),19); CS_CHECK_MEM(wire,want,19);
+CS_CHECK(cs_reply_decode(&d,want,19));
+CS_CHECK_EQ_U(d.cmd_seq_echo,r.cmd_seq_echo); CS_CHECK_EQ_U(d.epoch,r.epoch);
+CS_CHECK_EQ_U(d.status,r.status); CS_CHECK_EQ_U(d.errsum,r.errsum);
+CS_CHECK_EQ_U(d.token_reply,r.token_reply); CS_CHECK_EQ(d.rx_rssi_dbm,r.rx_rssi_dbm);
+CS_CHECK_EQ(d.rx_snr_q2,r.rx_snr_q2); CS_CHECK_EQ_U(d.page_id,r.page_id);
+CS_CHECK_MEM(d.data,r.data,8);
+}
+{
+cs_reply_t r, d; uint8_t wire[19];
+static const uint8_t want[] = {198,3,128,5,16,17,128,128,2,44,218,212,51,8,14,99,0,50,198};
+memset(&r,0,sizeof r);
+r.cmd_seq_echo=3; r.epoch=128; r.status=5;
+r.errsum=16; r.token_reply=17;
+r.rx_rssi_dbm=-128; r.rx_snr_q2=-128; r.page_id=2;
+r.data[0]=44;
+r.data[1]=218;
+r.data[2]=212;
+r.data[3]=51;
+r.data[4]=8;
+r.data[5]=14;
+r.data[6]=99;
+r.data[7]=0;
+CS_CHECK_EQ_U(cs_reply_encode(wire,sizeof wire,&r),19); CS_CHECK_MEM(wire,want,19);
+CS_CHECK(cs_reply_decode(&d,want,19));
+CS_CHECK_EQ_U(d.cmd_seq_echo,r.cmd_seq_echo); CS_CHECK_EQ_U(d.epoch,r.epoch);
+CS_CHECK_EQ_U(d.status,r.status); CS_CHECK_EQ_U(d.errsum,r.errsum);
+CS_CHECK_EQ_U(d.token_reply,r.token_reply); CS_CHECK_EQ(d.rx_rssi_dbm,r.rx_rssi_dbm);
+CS_CHECK_EQ(d.rx_snr_q2,r.rx_snr_q2); CS_CHECK_EQ_U(d.page_id,r.page_id);
+CS_CHECK_MEM(d.data,r.data,8);
+}
+{
+cs_reply_t r, d; uint8_t wire[19];
+static const uint8_t want[] = {198,4,7,1,9,90,197,48,3,210,4,201,253,167,255,225,16,188,6};
+memset(&r,0,sizeof r);
+r.cmd_seq_echo=4; r.epoch=7; r.status=1;
+r.errsum=9; r.token_reply=90;
+r.rx_rssi_dbm=-59; r.rx_snr_q2=48; r.page_id=3;
+r.data[0]=210;
+r.data[1]=4;
+r.data[2]=201;
+r.data[3]=253;
+r.data[4]=167;
+r.data[5]=255;
+r.data[6]=225;
+r.data[7]=16;
+CS_CHECK_EQ_U(cs_reply_encode(wire,sizeof wire,&r),19); CS_CHECK_MEM(wire,want,19);
+CS_CHECK(cs_reply_decode(&d,want,19));
+CS_CHECK_EQ_U(d.cmd_seq_echo,r.cmd_seq_echo); CS_CHECK_EQ_U(d.epoch,r.epoch);
+CS_CHECK_EQ_U(d.status,r.status); CS_CHECK_EQ_U(d.errsum,r.errsum);
+CS_CHECK_EQ_U(d.token_reply,r.token_reply); CS_CHECK_EQ(d.rx_rssi_dbm,r.rx_rssi_dbm);
+CS_CHECK_EQ(d.rx_snr_q2,r.rx_snr_q2); CS_CHECK_EQ_U(d.page_id,r.page_id);
+CS_CHECK_MEM(d.data,r.data,8);
+}
+{
+cs_reply_t r, d; uint8_t wire[19];
+static const uint8_t want[] = {198,0,7,6,8,165,128,128,2,8,230,211,51,4,14,100,0,53,13};
+memset(&r,0,sizeof r);
+r.cmd_seq_echo=0; r.epoch=7; r.status=6;
+r.errsum=8; r.token_reply=165;
+r.rx_rssi_dbm=-128; r.rx_snr_q2=-128; r.page_id=2;
+r.data[0]=8;
+r.data[1]=230;
+r.data[2]=211;
+r.data[3]=51;
+r.data[4]=4;
+r.data[5]=14;
+r.data[6]=100;
+r.data[7]=0;
+CS_CHECK_EQ_U(cs_reply_encode(wire,sizeof wire,&r),19); CS_CHECK_MEM(wire,want,19);
+CS_CHECK(cs_reply_decode(&d,want,19));
+CS_CHECK_EQ_U(d.cmd_seq_echo,r.cmd_seq_echo); CS_CHECK_EQ_U(d.epoch,r.epoch);
+CS_CHECK_EQ_U(d.status,r.status); CS_CHECK_EQ_U(d.errsum,r.errsum);
+CS_CHECK_EQ_U(d.token_reply,r.token_reply); CS_CHECK_EQ(d.rx_rssi_dbm,r.rx_rssi_dbm);
+CS_CHECK_EQ(d.rx_snr_q2,r.rx_snr_q2); CS_CHECK_EQ_U(d.page_id,r.page_id);
+CS_CHECK_MEM(d.data,r.data,8);
+}
+{
+cs_reply_t r, d; uint8_t wire[19];
+static const uint8_t want[] = {198,1,7,1,65,165,175,32,0,205,171,108,32,120,86,52,18,35,157};
+static const uint8_t bad_magic[] = {197,1,7,1,0,165,186,8,0,0,0,0,0,0,0,0,0,99,67};
+cs_reply_init(&r);
+CS_CHECK_EQ_U(cs_reply_encode(wire,sizeof wire,&r),19);
+CS_CHECK(!cs_reply_decode(&d,want,18)); CS_CHECK(!cs_reply_decode(&d,want,20));
+CS_CHECK(!cs_reply_decode(&d,bad_magic,19));
+memcpy(wire,want,19); wire[9]^=0x10; CS_CHECK(!cs_reply_decode(&d,wire,19));
+memcpy(wire,want,19); wire[17]^=0x01; CS_CHECK(!cs_reply_decode(&d,wire,19));
+CS_CHECK_EQ_U(cs_reply_encode(wire,18,&r),0);
+}
+{
+static const uint8_t s[] = {49,50,51,52,53,54,55,56,57};
+CS_CHECK_EQ_U(cs_misr32(s,sizeof s,UINT32_C(0xffffffff)),UINT32_C(0x0376e6e7));}
+{
+static const uint8_t s[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27};
+CS_CHECK_EQ_U(cs_misr32(s,sizeof s,UINT32_C(0xffffffff)),UINT32_C(0x02617444));}
+{
+static const uint8_t s[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27};
+CS_CHECK_EQ_U(cs_misr32(s,sizeof s,UINT32_C(0x00000000)),UINT32_C(0x6a7085ba));}
+{
+cs_config_digest_t g;
+g.frequency_hz=869525000u; g.sf=7; g.power_dbm=14;
+g.epoch=7; g.last_cmd_seq=2; g.baseline_cpa=10132500u;
+g.origin_lat=515000000; g.origin_lon=-1250000;
+g.origin_h_mm=35000;
+g.trig_period_ms=1000; g.trig_pulse_us=486;
+CS_CHECK_EQ_U(cs_config_misr32(&g),UINT32_C(0xc735f257));}
+{
+cs_config_digest_t g;
+g.frequency_hz=869587500u; g.sf=7; g.power_dbm=-9;
+g.epoch=128; g.last_cmd_seq=255; g.baseline_cpa=4294967295u;
+g.origin_lat=(-2147483647 - 1); g.origin_lon=(-2147483647 - 1);
+g.origin_h_mm=(-2147483647 - 1);
+g.trig_period_ms=0; g.trig_pulse_us=0;
+CS_CHECK_EQ_U(cs_config_misr32(&g),UINT32_C(0x81eef199));}
 }

@@ -61,7 +61,7 @@ KEEP = nm.KEEP + ('wind_mean', 'wind_turb')
 class Setup:
     """What the wind study assumes beyond the navigation Monte Carlo."""
     # PROPOSAL "GPS Doppler ~0.1 m/s". The MAX-M10S datasheet figure is 0.05 m/s
-    # (50 %, at 30 m/s), seen only as a search excerpt (wiki/wind_science_parameter_sources.md).
+    # (50 %, at 30 m/s), seen only as a search excerpt (wiki/studies/wind_science_parameter_sources.md).
     gps_velocity_sd: float = 0.1                 # m/s per axis per sample, white
     gps_position_sd: float = 1.5                 # m per axis, constant through a descent (ASSUMED)
     nav_error_tau: float = 2.0                   # s, correlation time told to the retrieval (ASSUMED from sim)

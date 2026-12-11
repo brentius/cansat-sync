@@ -2,7 +2,7 @@
 
 Provenance tags on inputs:
   RULE      UK CanSat Guidelines 2025-26 (2026-27 edition not yet published)
-  PROPOSAL  wiki/trn_secondary_mission_proposal.md
+  PROPOSAL  wiki/mission/trn_secondary_mission_proposal.md
   SOURCED   published figure, source named alongside
   ASSUMED   engineering assumption awaiting a measurement
 """

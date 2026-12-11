@@ -1,32 +1,27 @@
-# Documentation index
+# CanSat documentation
 
-Start with the [design baseline](design_baseline.md) and [mission proposal](trn_secondary_mission_proposal.md). These describe the selected design and its evidence limits; study results are not hardware qualification.
+Start with the [design baseline](mission/design_baseline.md) for the selected configuration and evidence limits, then the [mission proposal](mission/trn_secondary_mission_proposal.md) for the full rationale and targets. Use the [2026–27 rules note](regulations_2026-27_changes.md) for the newer requirements context; it supersedes October statements that current-season rules were unavailable.
 
-## Hardware and packaging
+## Find a topic
 
-- [Flight computer BOM](flight_computer_bom.md), [all-board BOM summary](board_bom_summary.md) and [sensor BOM](sensor_bom.md)
-- [Connections and pin map](flight_computer_connections.md) and [STM32-Pi link protocol](stm32_pi_link_protocol.md)
-- [Schematic/BOM review](schematic_bom_review.md), [mainboard completion](mainboard_completion.md) and [placement](mainboard_placement.md)
-- [Passive package review](passive_package_review.md) and [mass, power and descent budget](mass_power_budget.md)
-- [Temperature options](temperature_options.md) and [probe characterisation](temperature_probe_characterisation.md)
+| Section | What you will find |
+| --- | --- |
+| [Mission and requirements](mission/README.md) | Baseline, proposal, current-season rules and PDR routing |
+| [Hardware and packaging](hardware/README.md) | Board and sensor BOMs, wiring, mass/power/descent budget and temperature probe |
+| [Flight software and interfaces](software/README.md) | STM32/Pi implementation, serial protocol and setup guides |
+| [Navigation and wind studies](studies/README.md) | Acquisition → tracking → navigation → wind/landing, with parameter sources |
+| [Mathematics and verification](mathematics/README.md) | Standalone LaTeX source, simulation audit and independent PDF review |
+| [References](references/README.md) | Retained rubric, example-report assessment and external source folder |
+| [History](history/README.md) | September proposal, October PCB snapshots and archived editorial artifacts |
 
-## Flight software
+## Which source to use
 
-- [Implementation report: structure, choices, verification and next steps](flight_software.md)
-- [STM32 build/driver guide](../code/firmware/stm32/README.md) and [Pi provisioning](../code/deploy/pi/README.md)
+- **Selected parts:** [detailed BOM](hardware/flight_computer_bom.md); [board summary](hardware/board_bom_summary.md) for allocation.
+- **Mission targets:** [live proposal](mission/trn_secondary_mission_proposal.md). Targets remain distinct from demonstrated performance.
+- **Interfaces:** [wiring guide](hardware/flight_computer_connections.md), actual CAD and [serial protocol](software/stm32_pi_link_protocol.md); reference code owns message definitions.
+- **Evidence:** the relevant dated report and its original run artifacts. Synthetic experiments, calculations, host/cross-builds and physical measurements are different evidence classes.
+- **Current work:** [local planning index](../BOTS/PLANS/README.md), status and decisions. Availability outside this checkout must be checked.
 
-## Navigation and science studies
+Historical reports keep their original assumptions and dates. Do not combine their results into a claim of current flight-system qualification. Raw simulation outputs stay with their original runs under [`sim/`](../sim/README.md).
 
-- [Acquisition and first fix](acquisition_first_fix.md) and [fine landmark tracking](fine_landmark_tracking.md)
-- [Closed-loop navigation](navigation_closed_loop_simulation.md) and [navigation parameter sources](navigation_parameter_sources.md)
-- [Wind retrieval and landing](wind_retrieval_end_to_end.md) and [wind science parameter sources](wind_science_parameter_sources.md)
-- [Mathematics source](cansat_mathematics.tex), [simulation audit](mathematics_simulation_audit.md) and [PDF review](cansat_maths_pdf_review.md)
-
-## Reviews, references and history
-
-- [Example review assessment](example_review_assessment.md)
-- [Reference material](references/README.md)
-- [Historical proposal](history/README.md) and [archived working materials](history/working_materials/README.md)
-- Local plans, decisions and execution records: `../BOTS/PLANS/` (local-only, ignored by Git)
-
-Keep current documentation here, source references in `references/`, and superseded documents or editorial artifacts in `history/`. Keep simulation outputs with their original runs under `../sim/`; preserve raw data and logs.
+[Project README](../README.md)

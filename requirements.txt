@@ -1,0 +1,20 @@
+# Host development environment for CANSAT (Python 3.12).
+# Install into a project venv:  python -m pip install -r requirements.txt
+#
+# The flight-software gate (code/tools/verify_flight.py) and the full target link
+# (code/firmware/stm32/build.py) require EXACTLY ziglang 0.16.0.
+
+numpy>=2.5
+pillow>=12
+pytest>=9.1
+pytest-xdist>=3.8
+ziglang==0.16.0
+
+# Simulation, maths report and PDR tooling.
+scipy>=1.18
+matplotlib>=3.11
+pypdf>=7
+reportlab>=4
+
+# Not needed on the host: pyserial and picamera2 are Pi OS dependencies
+# (see code/deploy/pi/README.md).

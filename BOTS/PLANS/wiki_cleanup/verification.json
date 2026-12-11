@@ -1,0 +1,90 @@
+{
+  "baseline_revision": "702439e456775dc6e8673f02be7a0e1375dcf61a",
+  "relocated_documents": 25,
+  "wiki_top_level_files": [
+    "README.md",
+    "regulations_2026-27_changes.md"
+  ],
+  "markdown_files_checked": 53,
+  "local_links_and_anchors_checked": 477,
+  "missing_active_file_targets": [],
+  "missing_active_heading_anchors": [],
+  "unreachable_relocated_documents": [],
+  "documents_with_original_headings_preserved": 24,
+  "latex_changes_limited_to_reference_paths": true,
+  "protected_files_byte_identical": 12,
+  "python_files_with_only_documentation_changes": [
+    "code/cansat/__init__.py",
+    "code/cansat/coarse.py",
+    "code/cansat/link.py",
+    "sim/nav/run_acquisition_mc.py",
+    "sim/nav/run_wind_mc.py",
+    "sim/systems/budget.py",
+    "sim/systems/run_sizing.py"
+  ],
+  "tracked_retained_output_files_unchanged": 192,
+  "preserved_archive_missing_links": [
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "design_baseline.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "flight_computer_bom.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "flight_computer_connections.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "stm32_pi_link_protocol.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "history/trn_secondary_mission_proposal_2026-09-27.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "wind_retrieval_end_to_end.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "../BOTS/PLANS/PDR_FULL_MARKS_CHECKLIST.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "acquisition_first_fix.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "navigation_closed_loop_simulation.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "flight_computer_bom.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "mass_power_budget.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "../BOTS/PLANS/PDR_FULL_MARKS_CHECKLIST.md"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "cansat_mathematics.tex"
+    },
+    {
+      "source": "wiki/history/working_materials/proposal_body.md",
+      "target": "mathematics_simulation_audit.md"
+    }
+  ],
+  "not_run": [
+    "Flight tests or hardware checks",
+    "Simulation reruns",
+    "LaTeX/PDF build",
+    "Drive re-verification"
+  ]
+}

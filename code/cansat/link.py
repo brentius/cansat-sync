@@ -1,11 +1,11 @@
 """GPL-3.0-only. STM32 <-> Raspberry Pi serial link: framing, messages, time base, IMU stream.
 
 The two flight processors are joined by one buffered 3.3 V UART and nothing
-else (wiki/flight_computer_connections.md section 9): no flow control, no
+else (wiki/hardware/flight_computer_connections.md section 9): no flow control, no
 trigger or PPS wire to the Pi. This module is the reference codec for that
 link and the executable specification the STM32 firmware has to match byte
 for byte (code/tests/link_vectors.json). The prose specification, with the
-reasons and the numbers, is wiki/stm32_pi_link_protocol.md.
+reasons and the numbers, is wiki/software/stm32_pi_link_protocol.md.
 
 Which processor runs what:
 

@@ -13,4 +13,4 @@ From the repository root:
 .venv/Scripts/python.exe sim/nav/analyse_fine_mc.py --input sim/nav/results/fine_tracking_20261023/reproduced --output sim/nav/results/fine_tracking_20261023/reproduced_figures
 ```
 
-Use a new output directory for each rerun to preserve the retained data. The script uses one numerical thread by default. Exact host timing is expected to vary; fixed seeds reproduce the numerical trial inputs. Full methods, conclusions and limitations are in [`wiki/fine_landmark_tracking.md`](../../../../wiki/fine_landmark_tracking.md).
+Use a new output directory for each rerun to preserve the retained data. The script uses one numerical thread by default. Exact host timing is expected to vary; fixed seeds reproduce the numerical trial inputs. Full methods, conclusions and limitations are in [`wiki/studies/fine_landmark_tracking.md`](../../../../wiki/studies/fine_landmark_tracking.md).

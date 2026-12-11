@@ -1,0 +1,6 @@
+- [KiCad tooling on this machine](kicad-tooling-on-this-machine.md) — KiCad 10 path, headless pcbnew/kicad-cli use, save-to-scratch rule
+- [Resolve design questions from planning docs](resolve-design-questions-from-planning-docs.md) — read the wiki planning docs before asking the user a design question
+- [Subagents via the mission-control pane](subagents-via-mission-control-pane.md) — delegate with fresh Agent spawns the user can watch; Opus at medium/high for judgement work; helpers return findings as text, not report files
+- [Flight software targets the real stack](flight-software-targets-the-real-stack.md) — STM32F405 + Pi Zero 2 W split; say "written for" vs "run on" hardware
+- [Shell and Python quirks on this machine](shell-and-python-quirks-on-this-machine.md) — heredoc quoting, blocked find/sort, KiCad-only Python, throttling, reading PDFs
+- [Canopy CFD/MATLAB work is off-repo](canopy-cfd-matlab-work-is-off-repo.md) — PDR's Cd 0.72 CFD and swing sims were run on another machine

@@ -31,6 +31,10 @@ const board_sitl_stats_t *board_sitl_stats(void);
 void board_sitl_set_sink(board_sitl_sink_t sink,void *ctx);
 bool board_sitl_pi_receive(const uint8_t *p,size_t n);
 bool board_sitl_gnss_receive(const uint8_t *p,size_t n);
+/* Deliver an uplink frame (or a CrcErr) into an open board_radio_listen()
+ * window. False when the radio is off, transmitting, not listening or the
+ * window has closed. */
+bool board_sitl_radio_receive(const uint8_t *p,size_t n,int8_t rssi_dbm,int8_t snr_q2,bool crc_error);
 bool board_sitl_pps(uint32_t tick);
 const uint8_t *board_sitl_flash_data(void);
 void board_sitl_corrupt_persist(size_t offset,uint8_t value);

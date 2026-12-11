@@ -1,5 +1,5 @@
-# Local agent instructions, plans and project-state documents.
-/BOTS/
+# BOTS/ (plans, status, decisions, agent notes) is tracked so a fresh clone
+# carries the full working context. Keep secrets and credentials out of it.
 
 # Track PCB sources and parts libraries; ignore temporary files.
 /pcb/**
@@ -13,11 +13,12 @@
 !/pcb/**/sym-lib-table
 !/pcb/**/.gitkeep
 
-# KiCad saved history, backups, autosaves and review snapshots.
+# KiCad saved history, backups, autosaves, per-user state and review snapshots.
 /pcb/**/.history/
 /pcb/**/*-backups/
 /pcb/**/_autosave-*
 /pcb/**/~*
+/pcb/**/*.kicad_prl
 /pcb/**/routing_review/
 
 # Python caches and local environments.
@@ -29,29 +30,34 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
-# LaTeX build intermediates beside wiki sources; retain PDFs and figures.
-/wiki/*.aux
-/wiki/*.log
-/wiki/*.out
-/wiki/*.toc
-/wiki/*.fls
-/wiki/*.fdb_latexmk
-/wiki/*.synctex.gz
+# LaTeX build intermediates; retain sources, PDFs and figures.
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+/wiki/**/*.log
+/wiki/**/*.out
+/output/**/*.log
+/output/**/*.out
 
-# Simulation scratch files.
+# Simulation scratch files (regenerate with the sim scripts).
 /sim/**/*.log
 /sim/**/*.raw
 /sim/**/*.db
 /sim/**/generated/
 /sim/**/vendor/
 
+# Firmware build outputs (host tests, verification logs and target images).
+/code/firmware/**/build/
+/firmware/build/
+
+# Local scratch and tool state.
+/tmp/
+/.backplane/
+.claude/settings.local.json
+
 # Operating-system files.
 .DS_Store
 Thumbs.db
 Desktop.ini
-
-# Firmware build outputs (host tests and target images).
-/code/firmware/**/build/
-
-# Preserved synthetic independent-review probes and test scratch.
-/firmware/build/

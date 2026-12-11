@@ -107,7 +107,12 @@ void app_build_status(app_t *a,cs_link_status_t *s)
 }
 void app_build_packet(app_t *a,cs_telemetry_t *p)
 {
-    cs_telemetry_init(p); p->seq=a->telemetry_seq; p->t_ms=(uint32_t)(a->now_us/1000u); p->state=(uint8_t)a->fsm.state;
+    cs_telemetry_init(p); p->seq=a->telemetry_seq; p->t_ms=(uint32_t)(a->now_us/1000u);
+    /* CS-AIR v2 byte 7: phase in bits 1:0, then cmd_ack_toggle and errsum_nz.
+     * Both link bits are zero until an uplink command or error exists, so the
+     * packet is byte-identical to CS-AIR v1 on an untouched mission. */
+    p->state=(uint8_t)(((uint8_t)a->fsm.state&CS_STATE_PHASE_MASK)|
+        (a->cmd_ack_toggle?CS_STATE_CMD_TOGGLE:0u)|(a->radio_errsum?CS_STATE_ERRSUM_NZ:0u));
     p->pressure_pa=cs_telemetry_u16(a->pressure_valid && fresh(a,a->pressure_us,APP_SENSOR_STALE_US)?a->pressure_pa:(double)NAN,1,50000);
     p->temperature_c=a->temp_valid && fresh(a,a->temp_us,APP_TEMP_STALE_US)?a->temperature_c:INT16_MIN;
     p->altitude_m=cs_telemetry_i16(a->fsm.altitude,.1);
@@ -458,11 +463,376 @@ static void logger(app_t *a)
     }
     cs_log_poll(&a->log);
 }
+/* ------------------------------------- CS-AIR v2 uplink and Rule 14 retune */
+static void radio_cfg(board_radio_cfg_t *rc,uint32_t freq_hz,uint8_t sf,int8_t power_dbm)
+{
+    cs_lora_config_t lc=cs_lora_default_config();
+    rc->frequency_hz=freq_hz; rc->sf=sf; rc->bw_hz=(uint32_t)lc.bw_hz; rc->cr=(uint8_t)lc.coding_rate;
+    rc->preamble=(uint16_t)lc.preamble; rc->crc_on=lc.crc; rc->implicit_header=lc.implicit_header;
+    rc->ldro=false; rc->power_dbm=power_dbm; rc->tcxo_mv=APP_RADIO_TCXO_MV;
+}
+/* Canonical 28-byte tuple of protocol section 9.2, in its wire coding. */
+static void config_digest(const app_t *a,cs_config_digest_t *d)
+{
+    double baseline=a->fsm.baseline_pa;
+    memset(d,0,sizeof *d);
+    d->frequency_hz=a->active_freq_hz; d->sf=a->active_sf; d->power_dbm=a->active_power_dbm;
+    d->epoch=board_epoch(); d->last_cmd_seq=a->last_cmd_seq;
+    d->baseline_cpa=isfinite(baseline) && baseline>0 && baseline*100.0<4294967295.0?
+                    (uint32_t)(baseline*100.0+0.5):UINT32_MAX;
+    d->origin_lat=a->origin_valid?a->origin_lat:INT32_MIN;
+    d->origin_lon=a->origin_valid?a->origin_lon:INT32_MIN;
+    d->origin_h_mm=a->origin_valid?a->origin_h:INT32_MIN;
+    d->trig_period_ms=(uint16_t)(a->trigger_requested_period/1000u);
+    d->trig_pulse_us=a->trigger_requested_pulse;
+}
+static void reply_page(app_t *a,cs_reply_t *r,uint8_t page)
+{
+    switch(page) {
+    case CS_PAGE_SYS_HEALTH: {
+        cs_config_digest_t digest;
+        config_digest(a,&digest);
+        app_build_status(a,&a->status);
+        cs_reply_pack_sys_health(r,a->status.health,board_battery_mv(),cs_config_misr32(&digest));
+        break;
+    }
+    case CS_PAGE_LINK_STATS: {
+        double rem_cs=cs_duty_remaining(&a->downlink.limiter,app_mission_time(a))*100.0;
+        uint16_t duty=rem_cs<=0?0u:(rem_cs>=65535.0?65535u:(uint16_t)(rem_cs+0.5));
+        uint8_t age=UINT8_MAX;
+        if(a->pi.seen_rx) {
+            uint32_t ds=(uint32_t)((uint32_t)(a->now_us/1000u)-a->pi.last_rx_ms)/100u;
+            age=ds>255u?255u:(uint8_t)ds;
+        }
+        cs_reply_pack_link_stats(r,(uint16_t)a->rx.stats.crc,(uint16_t)a->rx.stats.lost,age,
+                                 board_mcu_temp_c(),duty);
+        break;
+    }
+    case CS_PAGE_RADIO_CFG:
+        cs_reply_pack_radio_cfg(r,a->active_freq_hz,a->active_ch,a->active_power_dbm,a->rx_cmd_count);
+        break;
+    default:
+        /* Only a GNSS/wind landing prediction exists; there is no separate
+         * inertial-only predictor, so those two fields are NA. */
+        cs_reply_pack_nav_comparison(r,a->packet.pred_e,a->packet.pred_n,INT16_MIN,INT16_MIN);
+        break;
+    }
+}
+static uint8_t phase_mask(uint8_t opcode)
+{
+    switch(opcode) {
+    case CS_OP_PING:
+        return (uint8_t)((1u<<CS_PAD)|(1u<<CS_ASCENT)|(1u<<CS_DESCENT)|(1u<<CS_LANDED));
+    case CS_OP_SET_RADIO_STAGE:
+    case CS_OP_CONFIRM_RADIO:
+    case CS_OP_SET_TRIG_CFG:
+    case CS_OP_SET_BEACON:
+    case CS_OP_PI_CONTROL:
+        return (uint8_t)((1u<<CS_PAD)|(1u<<CS_LANDED));
+    case CS_OP_CAL_BARO_ORIGIN:
+        return (uint8_t)(1u<<CS_PAD);
+    case CS_OP_RESET_FSM_PAD:
+        return (uint8_t)(1u<<CS_LANDED);
+    default:
+        return 0;
+    }
+}
+static uint32_t cmd_u32(const cs_cmd_t *cmd)
+{
+    return (uint32_t)cmd->arg[0]|(uint32_t)cmd->arg[1]<<8|(uint32_t)cmd->arg[2]<<16|(uint32_t)cmd->arg[3]<<24;
+}
+static uint16_t cmd_u16(const cs_cmd_t *cmd,unsigned first)
+{
+    return (uint16_t)((uint16_t)cmd->arg[first]|(uint16_t)cmd->arg[first+1u]<<8);
+}
+static uint8_t radio_execute(app_t *a,const cs_cmd_t *cmd,uint8_t *page)
+{
+    *page=CS_PAGE_SYS_HEALTH;
+    switch(cmd->opcode) {
+    case CS_OP_PING:
+        if(cmd->arg[0]>CS_PAGE_NAV_COMPARISON || cmd->arg[1] || cmd->arg[2] || cmd->arg[3]) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG); return CS_STATUS_BAD_ARG;
+        }
+        *page=cmd->arg[0]; return CS_STATUS_OK;
+    case CS_OP_SET_RADIO_STAGE: {
+        uint8_t ch=cmd->arg[0],sf=cmd->arg[1],trial_s=cmd->arg[3];
+        int8_t power=(int8_t)cmd->arg[2];
+        if(ch>=CS_RADIO_CHANNELS || sf<7u || sf>12u || power< -9 || power>14 ||
+           trial_s>15u || (trial_s && trial_s<3u)) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG); return CS_STATUS_BAD_ARG;
+        }
+        /* One transactional retune at a time: a second stage would abandon the
+         * channel the ground is already expecting. */
+        if(a->trial_active) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CONTRACT); return CS_STATUS_CONTRACT_VIOLATION;
+        }
+        if(!trial_s) trial_s=(uint8_t)APP_RADIO_TRIAL_DEFAULT_S;
+        /* Nothing changes yet: the REPLY must leave on f_old first. */
+        a->saved_freq_hz=a->active_freq_hz; a->saved_ch=a->active_ch;
+        a->saved_sf=a->active_sf; a->saved_power_dbm=a->active_power_dbm;
+        a->staged_freq_hz=cs_radio_channel_hz(ch); a->staged_ch=ch; a->staged_sf=sf;
+        a->staged_power_dbm=power; a->staged_trial_us=(uint32_t)trial_s*1000000u;
+        a->staged_token=cmd->token;
+        *page=CS_PAGE_RADIO_CFG; return CS_STATUS_STAGE_ARMED;
+    }
+    case CS_OP_CONFIRM_RADIO: {
+        board_radio_cfg_t rc;
+        *page=CS_PAGE_RADIO_CFG;
+        if(cmd_u32(cmd)!=CS_CONFIRM_RADIO_MAGIC) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG); return CS_STATUS_BAD_ARG;
+        }
+        if(!a->trial_active || cmd->token!=a->staged_token) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CONTRACT); return CS_STATUS_CONTRACT_VIOLATION;
+        }
+        a->active_freq_hz=a->staged_freq_hz; a->active_ch=a->staged_ch;
+        a->active_sf=a->staged_sf; a->active_power_dbm=a->staged_power_dbm;
+        a->trial_active=false; a->radio_listen_armed=false;
+        radio_cfg(&rc,a->active_freq_hz,a->active_sf,a->active_power_dbm);
+        if(!board_radio_configure(&rc)) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_SENSOR); return CS_STATUS_SUBSYSTEM_FAULT;
+        }
+        app_persist_save(a);
+        return CS_STATUS_OK;
+    }
+    case CS_OP_CAL_BARO_ORIGIN: {
+        bool baro=(cmd->arg[0]&1u)!=0,origin=(cmd->arg[0]&2u)!=0;
+        if((cmd->arg[0]&0xfcu) || cmd->arg[1] || cmd->arg[2] || cmd->arg[3] || (!baro && !origin)) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG); return CS_STATUS_BAD_ARG;
+        }
+        if(baro && (!a->pressure_valid || !fresh(a,a->pressure_us,APP_SENSOR_STALE_US))) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_SENSOR); return CS_STATUS_SUBSYSTEM_FAULT;
+        }
+        if(origin && !(fix_usable(a) && a->gnss.h_acc_m<=APP_ORIGIN_MAX_HACC_MM)) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_SENSOR); return CS_STATUS_SUBSYSTEM_FAULT;
+        }
+        if(baro && !cs_fsm_restore(&a->fsm,CS_PAD,a->pressure_pa,a->fsm.max_altitude,
+                                   a->fsm.t_launch,a->fsm.t_descent,a->fsm.t_landed)) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CONTRACT); return CS_STATUS_SUBSYSTEM_FAULT;
+        }
+        if(origin) {
+            a->origin_valid=true; a->origin_lat=a->gnss.lat_deg;
+            a->origin_lon=a->gnss.lon_deg; a->origin_h=a->gnss.h_msl_m;
+        }
+        return CS_STATUS_OK;
+    }
+    case CS_OP_SET_TRIG_CFG: {
+        uint16_t period_ms=cmd_u16(cmd,0),pulse_us=cmd_u16(cmd,2);
+        uint32_t period_us;
+        if(!period_ms) {
+            board_trig_stop(!board_pi_powered() || a->pi.phase!=CS_PI_RUNNING);
+            a->trigger_first=false; a->trigger_requested_period=0; a->trigger_requested_pulse=0;
+            return CS_STATUS_OK;
+        }
+        period_us=(uint32_t)period_ms*1000u;
+        if(pulse_us<100u || pulse_us>20000u || period_us<APP_TRIG_MIN_PERIOD_US ||
+           period_us>APP_TRIG_MAX_PERIOD_US || (uint32_t)pulse_us>=period_us) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG); return CS_STATUS_BAD_ARG;
+        }
+        if(!board_pi_powered() || !a->uart_enabled) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_PI_LINK); return CS_STATUS_SUBSYSTEM_FAULT;
+        }
+        /* Same restart contract as the Pi TrigCfg path: an identical refresh
+         * keeps phase and queued captures. */
+        if(!board_trig_running() || a->trigger_requested_period!=period_us ||
+           a->trigger_requested_pulse!=pulse_us) {
+            if(!board_trig_start(period_us,pulse_us,&a->trigger_period,&a->trigger_pulse)) {
+                a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_SENSOR); return CS_STATUS_SUBSYSTEM_FAULT;
+            }
+            a->trigger_requested_period=period_us; a->trigger_requested_pulse=pulse_us;
+            a->trigger_first=true; a->frame=0;
+        }
+        return CS_STATUS_OK;
+    }
+    case CS_OP_SET_BEACON: {
+        uint16_t duration_s=cmd_u16(cmd,1);
+        if(cmd->arg[0]>2u || cmd->arg[3]) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG); return CS_STATUS_BAD_ARG;
+        }
+        a->beacon_mode=cmd->arg[0];
+        a->beacon_override_until_us=duration_s?a->now_us+(uint64_t)duration_s*1000000u:0;
+        return CS_STATUS_OK;
+    }
+    case CS_OP_PI_CONTROL: {
+        cs_link_cmd_t m;
+        if((cmd->arg[0]!=1u && cmd->arg[0]!=2u) || cmd->arg[3]) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG); return CS_STATUS_BAD_ARG;
+        }
+        if(!a->uart_enabled || !board_pi_powered()) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_PI_LINK); return CS_STATUS_SUBSYSTEM_FAULT;
+        }
+        m.tick=board_tick(); m.cmd_seq=(uint8_t)(++a->pi.cmd_seq);
+        m.cmd=(uint8_t)(cmd->arg[0]==1u?CS_CMD_PREPARE:CS_CMD_SHUTDOWN);
+        m.arg=cmd_u16(cmd,1);
+        SEND(a,cmd,CS_LINK_CMD_ID,&m,true);
+        app_persist_save(a);
+        return CS_STATUS_OK;
+    }
+    case CS_OP_RESET_FSM_PAD: {
+        cs_flight_state_t old=a->fsm.state;
+        if(cmd_u32(cmd)!=CS_RESET_PAD_MAGIC) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG); return CS_STATUS_BAD_ARG;
+        }
+        if(!cs_fsm_init(&a->fsm,NULL)) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CONTRACT); return CS_STATUS_SUBSYSTEM_FAULT;
+        }
+        transition(a,old);
+        a->beacon_mode=0; a->beacon_override_until_us=0;
+        /* Bench recovery: pre-launch ring logging may resume if nothing has
+         * been protected and the backup record is trustworthy. */
+        if(a->log_ready && !a->persist_invalid && !a->log.protected) {
+            cs_log_allow_prelaunch_ring(&a->log); a->log_ring_allowed=true;
+        }
+        return CS_STATUS_OK;
+    }
+    default:
+        a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG); return CS_STATUS_UNKNOWN_OPCODE;
+    }
+}
+/* Section 7 preconditions, then execution, reply assembly and scheduling. */
+static void radio_command(app_t *a,const cs_cmd_t *cmd,int8_t rssi_dbm,int8_t snr_q2)
+{
+    cs_reply_t reply;
+    uint8_t status,page=CS_PAGE_SYS_HEALTH;
+    bool trial_in=a->trial_active;
+    if(cmd->cmd_seq==a->last_cmd_seq && a->last_cmd_seq!=0) {
+        /* Duplicate: no side effects, only the cached reply is re-queued. */
+        if(cmd->cmd_flags&CS_CMD_REQ_REPLY) {
+            a->pending_reply=a->last_reply; a->reply_pending=true; a->reply_immediate=false;
+            a->reply_due_us=a->last_telem_tx_us+APP_RADIO_REPLY_SLOT_US;
+        }
+        return;
+    }
+    if(a->last_cmd_seq!=0 && cmd->cmd_seq!=(uint8_t)((a->last_cmd_seq%255u)+1u))
+        a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_SEQ_GAP);
+    if(!(cmd->opcode==CS_OP_PING && cmd->epoch_target==0) && cmd->epoch_target!=board_epoch()) {
+        status=CS_STATUS_EPOCH_MISMATCH;
+        a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CONTRACT);
+    } else {
+        uint8_t mask=phase_mask(cmd->opcode);
+        if(!mask) {
+            status=CS_STATUS_UNKNOWN_OPCODE;
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CMD_BAD_ARG);
+        } else if(!((1u<<(unsigned)a->fsm.state)&mask)) {
+            status=CS_STATUS_CONTRACT_VIOLATION;
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_CONTRACT);
+        } else status=radio_execute(a,cmd,&page);
+    }
+    if(status==CS_STATUS_OK || status==CS_STATUS_STAGE_ARMED) {
+        a->last_cmd_seq=cmd->cmd_seq; a->rx_cmd_count++;
+        a->cmd_ack_toggle=!a->cmd_ack_toggle;
+    }
+    cs_reply_init(&reply);
+    reply.cmd_seq_echo=cmd->cmd_seq; reply.epoch=board_epoch(); reply.status=status;
+    reply.rx_rssi_dbm=rssi_dbm; reply.rx_snr_q2=snr_q2;
+    reply.token_reply=(uint8_t)(cmd->token^CS_TOKEN_XOR);
+    reply.errsum=a->radio_errsum; /* snapshot before an optional clear */
+    if((cmd->cmd_flags&CS_CMD_CLEAR_ERRSUM) &&
+       (status==CS_STATUS_OK || status==CS_STATUS_STAGE_ARMED)) a->radio_errsum=0;
+    reply_page(a,&reply,page);
+    if((cmd->cmd_flags&CS_CMD_PERSIST) &&
+       (status==CS_STATUS_OK || status==CS_STATUS_STAGE_ARMED)) app_persist_save(a);
+    if(cmd->cmd_flags&CS_CMD_REQ_REPLY) {
+        a->pending_reply=reply; a->reply_pending=true;
+        a->reply_immediate=trial_in && cmd->opcode==CS_OP_CONFIRM_RADIO;
+        a->reply_due_us=a->reply_immediate?a->now_us:(a->last_telem_tx_us+APP_RADIO_REPLY_SLOT_US);
+    }
+}
+static void radio_receive(app_t *a)
+{
+    uint8_t buf[64]; int8_t rssi=-128,snr=-128; size_t len;
+    uint16_t crc=(uint16_t)board_radio_rx_crc_errors();
+    if(crc!=a->last_radio_crc_errs) {
+        a->last_radio_crc_errs=crc;
+        a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_RADIO_RX_CRC);
+    }
+    while((len=board_radio_recv(buf,sizeof buf,&rssi,&snr))>0) {
+        cs_cmd_t cmd;
+        if(!cs_cmd_decode(&cmd,buf,len)) {
+            a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_RADIO_RX_CRC);
+            continue;
+        }
+        log_record(a,APP_LOG_RADIO_CMD,buf,len,true);
+        radio_command(a,&cmd,rssi,snr);
+    }
+}
+static void radio_reply(app_t *a)
+{
+    cs_lora_config_t lc=cs_lora_default_config();
+    uint8_t wire[CS_REPLY_SIZE]; size_t n; double airtime;
+    if(!a->reply_pending || a->now_us<a->reply_due_us || !board_radio_ok() || board_radio_busy()) return;
+    /* Rule 14 "listen, then speak": nothing is transmitted on f_new before a
+     * CONFIRM_RADIO has been accepted. */
+    if(a->trial_active && !a->reply_immediate) { a->reply_pending=false; return; }
+    lc.sf=(unsigned)a->active_sf;
+    airtime=cs_lora_time_on_air(CS_REPLY_SIZE,&lc);
+    if(!isfinite(airtime) ||
+       !cs_duty_allowed(&a->downlink.limiter,app_mission_time(a),airtime,
+                        a->downlink.reserve+a->downlink.airtime)) {
+        /* REPLY never delays or starves the next 1 Hz TELEM packet. */
+        a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_DUTY_OVR);
+        a->reply_pending=false; return;
+    }
+    (void)cs_duty_record(&a->downlink.limiter,app_mission_time(a),airtime);
+    n=cs_reply_encode(wire,sizeof wire,&a->pending_reply);
+    a->reply_pending=false;
+    if(!n || !board_radio_send(wire,n)) { a->radio_failed++; return; }
+    a->last_reply=a->pending_reply;
+    log_record(a,APP_LOG_RADIO_REPLY,wire,n,true);
+    if(a->pending_reply.status==CS_STATUS_STAGE_ARMED) {
+        board_radio_cfg_t rc;
+        radio_cfg(&rc,a->staged_freq_hz,a->staged_sf,a->staged_power_dbm);
+        if(board_radio_configure(&rc)) {
+            a->trial_active=true; a->trial_deadline_us=a->now_us+a->staged_trial_us;
+            (void)board_radio_listen(a->staged_trial_us);
+        } else a->radio_errsum=(uint8_t)(a->radio_errsum|CS_ERR_SENSOR);
+    }
+    a->reply_immediate=false;
+}
+static void radio_trial(app_t *a)
+{
+    if(!a->trial_active) return;
+    if(a->now_us<a->trial_deadline_us) {
+        if(!board_radio_receiving() && !board_radio_busy())
+            (void)board_radio_listen((uint32_t)(a->trial_deadline_us-a->now_us));
+        return;
+    }
+    /* No CONFIRM_RADIO on f_new before the deadline: roll back to f_old. */
+    a->active_freq_hz=a->saved_freq_hz; a->active_ch=a->saved_ch;
+    a->active_sf=a->saved_sf; a->active_power_dbm=a->saved_power_dbm;
+    a->trial_active=false; a->radio_listen_armed=false;
+    {
+        board_radio_cfg_t rc; cs_reply_t reply;
+        radio_cfg(&rc,a->active_freq_hz,a->active_sf,a->active_power_dbm);
+        (void)board_radio_configure(&rc);
+        cs_reply_init(&reply);
+        reply.cmd_seq_echo=0; reply.epoch=board_epoch(); reply.status=CS_STATUS_RETUNE_REVERTED;
+        reply.errsum=a->radio_errsum; reply.token_reply=(uint8_t)CS_TOKEN_XOR;
+        reply_page(a,&reply,CS_PAGE_RADIO_CFG);
+        a->pending_reply=reply; a->reply_pending=true; a->reply_immediate=true;
+        a->reply_due_us=a->now_us;
+    }
+}
+static void radio_housekeeping(app_t *a)
+{
+    if(a->radio_listen_armed && a->now_us>=a->radio_rx_arm_us && board_radio_ok() &&
+       !board_radio_busy() && !board_radio_receiving()) {
+        uint32_t window=(a->fsm.state==CS_ASCENT || a->fsm.state==CS_DESCENT)?
+                        APP_RADIO_RX_WINDOW_FLIGHT_US:APP_RADIO_RX_WINDOW_PAD_US;
+        (void)board_radio_listen(window);
+        a->radio_listen_armed=false;
+    }
+    radio_receive(a);
+    radio_reply(a);
+    radio_trial(a);
+}
 bool app_init(app_t *a)
 {
     if(!a) return false;
     memset(a,0,sizeof *a); a->first_imu_wire=true; a->now_us=board_time_us(); a->saved_protected=CS_LOG_NO_PROTECTION;
     a->temperature_c=INT16_MIN; a->pressure_pa=a->accel_magnitude=(double)NAN;
+    /* Compiled-in RF defaults before a retained record may override them. */
+    a->active_freq_hz=APP_RADIO_FREQUENCY_HZ; a->active_ch=CS_RADIO_DEFAULT_CH;
+    a->active_sf=7; a->active_power_dbm=APP_RADIO_POWER_DBM;
     a->ntc=cs_ntc_default_config(); a->temp_start_us=a->now_us;
     cs_imu_init(&a->imu,board_epoch()); cs_txqueue_init(&a->txqueue);
     cs_link_encoder_init(&a->tx); cs_link_decoder_init(&a->rx,false); cs_ubx_init(&a->ubx);
@@ -471,14 +841,16 @@ bool app_init(app_t *a)
        !cs_downlink_init(&a->downlink,cs_lora_time_on_air(CS_TELEMETRY_SIZE,&lc),APP_RADIO_DUTY,
            APP_RADIO_WINDOW_S,APP_RADIO_FLIGHT_INTERVAL_S,APP_RADIO_FLIGHT_RESERVE_S,APP_RADIO_GROUND_INTERVAL_S)) return false;
     (void)app_persist_restore(a);
+    a->saved_freq_hz=a->active_freq_hz; a->saved_ch=a->active_ch;
+    a->saved_sf=a->active_sf; a->saved_power_dbm=a->active_power_dbm;
     a->log_resuming=a->restored && a->saved_log_valid && a->fsm.state!=CS_PAD && a->saved_protected!=CS_LOG_NO_PROTECTION;
     /* Invalid backup after a warm reset cannot safely discard past airtime.
      * Reserve the complete window, failing closed until it expires. */
     if(a->persist_invalid) (void)cs_duty_record(&a->downlink.limiter,app_mission_time(a),APP_RADIO_DUTY*APP_RADIO_WINDOW_S);
     board_temp_cfg_t tc={APP_TEMP_PERIOD_US,APP_TEMP_SETTLE_US,APP_TEMP_SPS,2048,4096};
     if((double)(tc.settle_us+2u*((1120000u+tc.sps-1u)/tc.sps+25u+500u)+300u)>.06*(double)tc.period_us || !board_temp_configure(&tc)) a->temp_disabled=true;
-    board_radio_cfg_t rc={APP_RADIO_FREQUENCY_HZ,(uint8_t)lc.sf,(uint32_t)lc.bw_hz,(uint8_t)lc.coding_rate,
-        (uint16_t)lc.preamble,lc.crc,lc.implicit_header,false,APP_RADIO_POWER_DBM,APP_RADIO_TCXO_MV};
+    board_radio_cfg_t rc;
+    radio_cfg(&rc,a->active_freq_hz,a->active_sf,a->active_power_dbm);
     (void)board_radio_configure(&rc);
     board_gnss_set_baud(9600); a->gnss_baud=9600; board_gnss_reset(false);
     board_trig_stop(true); hello(a); a->initialized=true;
@@ -491,17 +863,31 @@ void app_poll(app_t *a)
     /* Protect first; launch marking never does SPI reads. */
     logger(a); drain_imu(a); baro(a); temperature(a); gnss(a); pi(a);
     if(a->now_us-a->last_status_us>=APP_STATUS_INTERVAL_US) status(a);
-    if(board_radio_ok() && !board_radio_busy() && cs_downlink_due(&a->downlink,app_mission_time(a),a->fsm.state)) {
+    /* Rule 14 trial: 1 Hz TELEM is silenced, so the downlink budget is not
+     * consumed for a packet that is deliberately not transmitted. */
+    if(!a->trial_active && board_radio_ok() && !board_radio_busy() &&
+       cs_downlink_due(&a->downlink,app_mission_time(a),a->fsm.state)) {
         a->telemetry_seq++; app_build_packet(a,&a->packet);
         uint8_t p[CS_TELEMETRY_SIZE]; (void)cs_telemetry_encode(p,sizeof p,&a->packet);
         /* Persist committed budget before TX; a rejected send still consumes
          * budget conservatively, never refunds an uncertain RF attempt. */
         app_persist_save(a);
-        if(!board_radio_send(p,sizeof p)) a->radio_failed++;
+        if(board_radio_send(p,sizeof p)) {
+            /* Slot R1 opens after Slot T1 (TELEM airtime) plus the guard. */
+            a->last_telem_tx_us=a->now_us;
+            a->radio_rx_arm_us=a->now_us+(uint64_t)(a->downlink.airtime*1000000.0)+APP_RADIO_RX_GUARD_US;
+            a->radio_listen_armed=true;
+        } else a->radio_failed++;
         log_record(a,APP_LOG_RADIO,p,sizeof p,true);
     }
+    radio_housekeeping(a);
     if(a->now_us-a->last_persist_us>=APP_PERSIST_INTERVAL_US) { app_persist_save(a); a->last_persist_us=a->now_us; }
-    if(a->fsm.state==CS_LANDED) {
+    /* Recovery beacon: a commanded override outranks the automatic pattern. */
+    bool beacon_override=a->beacon_override_until_us && a->now_us<a->beacon_override_until_us;
+    if(beacon_override && (a->beacon_mode==1u || a->beacon_mode==2u)) {
+        bool on=a->beacon_mode==1u;
+        board_buzzer(on); board_led(BOARD_LED_STATUS,on);
+    } else if(a->fsm.state==CS_LANDED) {
         bool on=(a->now_us%1000000u)<100000u; board_buzzer(on); board_led(BOARD_LED_STATUS,on);
     } else { board_buzzer(false); board_led(BOARD_LED_STATUS,(a->now_us%1000000u)<500000u); }
     board_led(BOARD_LED_FAULT,!(a->status.health&CS_HEALTH_BARO) || a->temp_disabled || a->log.stopped);

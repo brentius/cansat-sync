@@ -186,6 +186,16 @@ bool board_radio_ok(void);
 bool board_radio_send(const uint8_t *buf, size_t n);
 bool board_radio_busy(void);
 uint32_t board_radio_tx_count(void); /* completed transmissions */
+/* Bounded receive window for the Slot R1 uplink (CS-AIR v2). False if the
+ * radio is not ready, already receiving, transmitting or the timeout is
+ * unusable. The window closes on RxDone/CRC error/timeout; a send preempts it.
+ * Duration choices belong to the application. */
+bool board_radio_listen(uint32_t timeout_us);
+bool board_radio_receiving(void);
+/* Copy one received frame with its RSSI (dBm) and SNR (0.25 dB); 0 if none
+ * is ready or max is too small. */
+size_t board_radio_recv(uint8_t *buf, size_t max, int8_t *rssi_dbm, int8_t *snr_q2);
+uint32_t board_radio_rx_crc_errors(void);   /* SX1262 CrcErr IRQs since boot */
 
 /* ------------------------------------------------ NOR flash W25Q128 */
 

@@ -83,7 +83,7 @@ A whole-view alignment of all six degrees of freedom on the edge images was
 tried in place of stages 2 and 3, since it can use straight boundaries that
 are useless as landmarks. On terrain whose brightness and shadows differed
 from the map it did not separate tilt from a sideways shift and left the
-levelling error in place, so it was removed (wiki/acquisition_first_fix.md).
+levelling error in place, so it was removed (wiki/studies/acquisition_first_fix.md).
 
 Everything refuses instead of guessing, and acquire, Acquirer.update and
 Leveller.update never raise: a fault is returned as a refusal and counted.

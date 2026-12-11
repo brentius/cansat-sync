@@ -28,6 +28,13 @@ Layout, little-endian:
 
 Signed 16-bit fields use -32768 for "not available"; unsigned 8-bit fields
 saturate at 254 and use 255 for "not available".
+
+CS-AIR v2 (wiki/software/cansat_ground_radio_protocol.md) adds, without
+changing anything above: the uplink `CMD` packet (0x5C, 12 B), the on-demand
+`REPLY` diagnostic packet (0xC6, 19 B) with its four 8-byte pages, the Rule 14
+nine-channel grid, and the 28-byte configuration digest folded into a 32-bit
+Galois MISR. Bits 2:3 of TELEM byte 7 carry the command-acknowledge toggle and
+the sticky-error flag; `state` still occupies only bits 1:0.
 """
 import math
 import struct
@@ -173,3 +180,318 @@ def ellipse_to_cov(major, minor, angle):
     c, s = math.cos(angle), math.sin(angle)
     a, b = major*major, minor*minor
     return a*c*c + b*s*s, (a - b)*c*s, a*s*s + b*c*c
+
+
+# --- CS-AIR v2: TELEM byte 7 link bits ---------------------------------------
+
+STATE_PHASE_MASK = 0x03        # flight state lives in bits 1:0
+STATE_CMD_TOGGLE = 0x04        # bit 2: toggles on every accepted CMD
+STATE_ERRSUM_NZ = 0x08         # bit 3: sticky errsum is non-zero
+
+INT32_MIN = -0x80000000
+UINT32_MAX = 0xFFFFFFFF
+
+
+# --- Rule 14 channel plan (spec section 3.2) ---------------------------------
+
+CHANNEL_COUNT = 9
+DEFAULT_CHANNEL = 4
+CHANNEL_BASE_HZ = 869_462_500
+CHANNEL_STEP_HZ = 15_625
+CHANNELS_HZ = tuple(CHANNEL_BASE_HZ + i*CHANNEL_STEP_HZ for i in range(CHANNEL_COUNT))
+
+
+def channel_to_freq_hz(ch):
+    """Carrier frequency of a pre-validated IR2030 channel index."""
+    ch = int(ch)
+    if not 0 <= ch < CHANNEL_COUNT:
+        raise ValueError('channel out of range')
+    return CHANNEL_BASE_HZ + ch*CHANNEL_STEP_HZ
+
+
+def freq_hz_to_channel(freq_hz):
+    """Index of the channel whose centre is `freq_hz`, or 255 if it is off the grid."""
+    offset = int(freq_hz) - CHANNEL_BASE_HZ
+    if offset % CHANNEL_STEP_HZ:
+        return 255
+    ch = offset // CHANNEL_STEP_HZ
+    return ch if 0 <= ch < CHANNEL_COUNT else 255
+
+
+# --- 0x5C CMD: ground -> CanSat uplink (spec section 6.2) --------------------
+
+CMD_MAGIC = 0x5C
+CMD_SIZE = 12
+_CMD_BODY = struct.Struct('<BBBBBB4s')
+
+OP_PING = 0x01
+OP_SET_RADIO_STAGE = 0x10
+OP_CONFIRM_RADIO = 0x11
+OP_CAL_BARO_ORIGIN = 0x20
+OP_SET_TRIG_CFG = 0x21
+OP_SET_BEACON = 0x30
+OP_PI_CONTROL = 0x31
+OP_RESET_FSM_PAD = 0x32
+
+CMD_FLAG_REQ_REPLY = 0x01
+CMD_FLAG_CLEAR_ERRSUM = 0x02
+CMD_FLAG_PERSIST = 0x04
+
+CONFIRM_RADIO_MAGIC = 0x52464F4B     # "RFOK"
+RESET_PAD_MAGIC = 0x50414421         # "PAD!"
+TOKEN_XOR = 0xA5                     # REPLY carries cmd.token ^ TOKEN_XOR
+
+
+def _arg_bytes(arg):
+    """Normalise a 4-byte argument: bytes/bytearray kept, int packed as <I."""
+    if isinstance(arg, int) and not isinstance(arg, bool):
+        if not 0 <= arg <= UINT32_MAX:
+            raise ValueError('argument out of range')
+        return struct.pack('<I', arg)
+    arg = bytes(arg)
+    if len(arg) != 4:
+        raise ValueError('argument must be 4 bytes')
+    return arg
+
+
+def _page_bytes(data):
+    data = bytes(data)
+    if len(data) != 8:
+        raise ValueError('page must be 8 bytes')
+    return data
+
+
+@dataclass
+class Command:
+    """One 0x5C uplink command. `arg` is the opcode-specific 4-byte payload."""
+    cmd_seq: int = 1
+    epoch_target: int = 0
+    opcode: int = OP_PING
+    cmd_flags: int = CMD_FLAG_REQ_REPLY
+    token: int = 0
+    arg: bytes = b'\x00\x00\x00\x00'
+
+    def __post_init__(self):
+        self.arg = _arg_bytes(self.arg)
+
+    def arg_u32(self):
+        return struct.unpack('<I', self.arg)[0]
+
+
+def encode_cmd(cmd, magic=CMD_MAGIC):
+    body = _CMD_BODY.pack(magic, cmd.cmd_seq, cmd.epoch_target, cmd.opcode, cmd.cmd_flags,
+                          cmd.token, _arg_bytes(cmd.arg))
+    return body + struct.pack('<H', crc16(body))
+
+
+def decode_cmd(packet, magic=CMD_MAGIC):
+    """Raises ValueError for a wrong length, failed CRC or foreign magic."""
+    if len(packet) != CMD_SIZE:
+        raise ValueError('wrong command length')
+    body = bytes(packet[:-2])
+    if struct.unpack('<H', packet[-2:])[0] != crc16(body):
+        raise ValueError('CRC mismatch')
+    v = _CMD_BODY.unpack(body)
+    if v[0] != magic:
+        raise ValueError('foreign command')
+    return Command(cmd_seq=v[1], epoch_target=v[2], opcode=v[3], cmd_flags=v[4], token=v[5], arg=v[6])
+
+
+def pack_arg_ping(page_id=0):
+    if not 0 <= page_id <= 3:
+        raise ValueError('page_id out of range')
+    return struct.pack('<BBBB', page_id, 0, 0, 0)
+
+
+def pack_arg_radio_stage(ch_idx=DEFAULT_CHANNEL, sf=7, power_dbm=14, trial_s=5):
+    if not 0 <= ch_idx < CHANNEL_COUNT:
+        raise ValueError('channel out of range')
+    if not (0 <= sf <= 0xFF and -128 <= power_dbm <= 127 and 0 <= trial_s <= 0xFF):
+        raise ValueError('radio stage argument out of range')
+    return struct.pack('<BBbB', ch_idx, sf, power_dbm, trial_s)
+
+
+def pack_arg_confirm_radio():
+    return struct.pack('<I', CONFIRM_RADIO_MAGIC)
+
+
+def pack_arg_cal_baro_origin(relatch_baro=True, relatch_origin=False):
+    flags = (0x01 if relatch_baro else 0) | (0x02 if relatch_origin else 0)
+    return struct.pack('<BBBB', flags, 0, 0, 0)
+
+
+def pack_arg_trig_cfg(period_ms=200, pulse_us=486):
+    return struct.pack('<HH', period_ms & 0xFFFF, pulse_us & 0xFFFF)
+
+
+def pack_arg_beacon(mode=0, duration_s=0):
+    return struct.pack('<BHB', mode & 0xFF, duration_s & 0xFFFF, 0)
+
+
+def pack_arg_pi_control(action=1, timeout_s=30):
+    return struct.pack('<BHB', action & 0xFF, timeout_s & 0xFFFF, 0)
+
+
+def pack_arg_reset_pad():
+    return struct.pack('<I', RESET_PAD_MAGIC)
+
+
+# --- 0xC6 REPLY: CanSat -> ground diagnostics (spec section 6.3) -------------
+
+REPLY_MAGIC = 0xC6
+REPLY_SIZE = 19
+_REPLY_BODY = struct.Struct('<BBBBBBbbB8s')
+
+STATUS_OK = 1
+STATUS_BAD_ARG = 2
+STATUS_EPOCH_MISMATCH = 3
+STATUS_CONTRACT_VIOLATION = 4
+STATUS_STAGE_ARMED = 5
+STATUS_RETUNE_REVERTED = 6
+STATUS_SUBSYSTEM_FAULT = 7
+STATUS_UNKNOWN_OPCODE = 8
+
+ERR_RADIO_RX_CRC = 0x01
+ERR_CMD_SEQ_GAP = 0x02
+ERR_CMD_BAD_ARG = 0x04
+ERR_CONTRACT = 0x08
+ERR_DUTY_OVR = 0x10
+ERR_PI_LINK = 0x20
+ERR_SENSOR = 0x40
+ERR_STORAGE = 0x80
+
+PAGE_SYS_HEALTH = 0
+PAGE_LINK_STATS = 1
+PAGE_RADIO_CFG = 2
+PAGE_NAV_COMPARISON = 3
+
+
+@dataclass
+class Reply:
+    cmd_seq_echo: int = 0
+    epoch: int = 0
+    status: int = STATUS_OK
+    errsum: int = 0
+    token_reply: int = TOKEN_XOR
+    rx_rssi_dbm: int = -128
+    rx_snr_q2: int = -128
+    page_id: int = PAGE_SYS_HEALTH
+    data: bytes = b'\x00'*8
+
+    def __post_init__(self):
+        self.data = _page_bytes(self.data)
+
+
+def encode_reply(reply, magic=REPLY_MAGIC):
+    body = _REPLY_BODY.pack(magic, reply.cmd_seq_echo, reply.epoch, reply.status, reply.errsum,
+                            reply.token_reply, reply.rx_rssi_dbm, reply.rx_snr_q2,
+                            reply.page_id, _page_bytes(reply.data))
+    return body + struct.pack('<H', crc16(body))
+
+
+def decode_reply(packet, magic=REPLY_MAGIC):
+    """Raises ValueError for a wrong length, failed CRC or foreign magic."""
+    if len(packet) != REPLY_SIZE:
+        raise ValueError('wrong reply length')
+    body = bytes(packet[:-2])
+    if struct.unpack('<H', packet[-2:])[0] != crc16(body):
+        raise ValueError('CRC mismatch')
+    v = _REPLY_BODY.unpack(body)
+    if v[0] != magic:
+        raise ValueError('foreign reply')
+    return Reply(cmd_seq_echo=v[1], epoch=v[2], status=v[3], errsum=v[4], token_reply=v[5],
+                 rx_rssi_dbm=v[6], rx_snr_q2=v[7], page_id=v[8], data=v[9])
+
+
+# --- REPLY diagnostic pages (spec section 6.4) -------------------------------
+
+_PAGE_SYS_HEALTH = struct.Struct('<HHI')
+_PAGE_LINK_STATS = struct.Struct('<HHBbH')
+_PAGE_RADIO_CFG = struct.Struct('<IBbH')
+_PAGE_NAV_COMPARISON = struct.Struct('<hhhh')
+
+
+def pack_page_sys_health(health, battery_mv, misr):
+    return _PAGE_SYS_HEALTH.pack(health & 0xFFFF, battery_mv & 0xFFFF, misr & UINT32_MAX)
+
+
+def unpack_page_sys_health(data):
+    health, battery_mv, misr = _PAGE_SYS_HEALTH.unpack(_page_bytes(data))
+    return {'health': health, 'battery_mv': battery_mv, 'misr32': misr}
+
+
+def pack_page_link_stats(pi_rx_crc, pi_rx_lost, pi_age_ds, mcu_temp_c, duty_rem_cs):
+    return _PAGE_LINK_STATS.pack(pi_rx_crc & 0xFFFF, pi_rx_lost & 0xFFFF,
+                                 pi_age_ds & 0xFF, mcu_temp_c, duty_rem_cs & 0xFFFF)
+
+
+def unpack_page_link_stats(data):
+    crc, lost, age, temp, duty = _PAGE_LINK_STATS.unpack(_page_bytes(data))
+    return {'pi_rx_crc': crc, 'pi_rx_lost': lost, 'pi_age_ds': age,
+            'mcu_temp_c': temp, 'duty_rem_cs': duty}
+
+
+def pack_page_radio_cfg(frequency_hz, ch_idx, power_dbm, rx_cmd_count):
+    return _PAGE_RADIO_CFG.pack(frequency_hz & UINT32_MAX, ch_idx & 0xFF, power_dbm,
+                                rx_cmd_count & 0xFFFF)
+
+
+def unpack_page_radio_cfg(data):
+    freq, ch, power, count = _PAGE_RADIO_CFG.unpack(_page_bytes(data))
+    return {'frequency_hz': freq, 'ch_idx': ch, 'power_dbm': power, 'rx_cmd_count': count}
+
+
+def pack_page_nav_comparison(gps_pred_e_m, gps_pred_n_m, imu_pred_e_m, imu_pred_n_m):
+    return _PAGE_NAV_COMPARISON.pack(_i16(gps_pred_e_m, 0.1), _i16(gps_pred_n_m, 0.1),
+                                     _i16(imu_pred_e_m, 0.1), _i16(imu_pred_n_m, 0.1))
+
+
+def unpack_page_nav_comparison(data):
+    e, n, ie, i_n = _PAGE_NAV_COMPARISON.unpack(_page_bytes(data))
+    return {'gps_pred_e_m': _from_i16(e, 0.1), 'gps_pred_n_m': _from_i16(n, 0.1),
+            'imu_pred_e_m': _from_i16(ie, 0.1), 'imu_pred_n_m': _from_i16(i_n, 0.1)}
+
+
+def decode_any(packet):
+    """Decode whichever CS-AIR v2 packet `packet` is, by its magic byte."""
+    if not packet:
+        raise ValueError('empty packet')
+    magic = packet[0]
+    if magic == MAGIC:
+        return decode(packet)
+    if magic == CMD_MAGIC:
+        return decode_cmd(packet)
+    if magic == REPLY_MAGIC:
+        return decode_reply(packet)
+    raise ValueError('unknown packet type')
+
+
+# --- Configuration digest (spec section 9.2) --------------------------------
+
+MISR_POLY = 0x04C11DB7
+
+# frequency_hz, sf, power_dbm, epoch, last_cmd_seq,
+# baseline_cpa, origin_lat, origin_lon, origin_h_mm, trig_period_ms, trig_pulse_us
+_CONFIG_STATE = struct.Struct('<IBbBBIiiiHH')
+CONFIG_STATE_SIZE = _CONFIG_STATE.size
+
+
+def misr32(data, init=0xFFFFFFFF):
+    """32-bit Galois signature: poly 0x04C11DB7, MSB first, no reflection."""
+    m = init & UINT32_MAX
+    for byte in data:
+        m ^= (byte << 24) & UINT32_MAX
+        for _ in range(8):
+            m = (((m << 1) & UINT32_MAX) ^ MISR_POLY) if (m & 0x80000000) else ((m << 1) & UINT32_MAX)
+    return m
+
+
+def config_misr32(frequency_hz, sf, power_dbm, epoch, last_cmd_seq, baseline_cpa=UINT32_MAX,
+                  origin_lat=INT32_MIN, origin_lon=INT32_MIN, origin_h_mm=INT32_MIN,
+                  trig_period_ms=200, trig_pulse_us=486):
+    """MISR over the canonical 28-byte configuration tuple of spec section 9.2."""
+    state = _CONFIG_STATE.pack(frequency_hz & UINT32_MAX, sf & 0xFF, power_dbm, epoch & 0xFF,
+                               last_cmd_seq & 0xFF, baseline_cpa & UINT32_MAX,
+                               origin_lat, origin_lon, origin_h_mm,
+                               trig_period_ms & 0xFFFF, trig_pulse_us & 0xFFFF)
+    return misr32(state)

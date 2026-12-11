@@ -1,6 +1,6 @@
 """GPL-3.0-only. Mass, power/endurance and descent budgets for the current hardware.
 
-Current hardware means wiki/flight_computer_bom.md and wiki/sensor_bom.md as of
+Current hardware means wiki/hardware/flight_computer_bom.md and wiki/hardware/sensor_bom.md as of
 8 October 2026: STM32F405 MAIN board, top RF board (MAX-M10S + E22-900M22S),
 Raspberry Pi Zero 2 W, Raspberry Pi Global Shutter Camera with a 2.5 mm M12
 lens, KeepPower 2S1P NCR18650GA pack, thermistor probe and buzzer. It replaces
@@ -20,7 +20,7 @@ and a basis saying how the figure reached this file:
   primary read    the source page or PDF text was opened this session
   search excerpt  quoted by a web search result; the page itself was not opened
   recalled        remembered datasheet figure, not re-read this session
-  project BOM     copied from wiki/flight_computer_bom.md, which cites a source
+  project BOM     copied from wiki/hardware/flight_computer_bom.md, which cites a source
   derived         arithmetic on the inputs given
 
 Nothing here is a measurement of the CanSat.
@@ -54,7 +54,7 @@ SPEED_RECOMMENDED = (10.0, 15.0)              # requirement 10, "recommended"
 CONNECTION_FORCE_N = 50.0                     # requirement 9
 LAUNCH_G = 20.0                               # requirement 11
 BUDGET_GBP = 400.0                            # requirement 13
-DESIGN_SPEED = 10.5                           # wiki/trn_secondary_mission_proposal.md section 6
+DESIGN_SPEED = 10.5                           # wiki/mission/trn_secondary_mission_proposal.md section 6
 
 URL = {
     'keeppower': 'https://keeppower.com.cn/products_detail.php?id=863',
@@ -238,7 +238,7 @@ def lines_mass_g(count, length_m, linear_density_g_m):
 
 # Board outline read from pcb/cansat_control/cansat_control.kicad_pcb (Edge.Cuts
 # rectangle 78..122 x 68..132 mm, 4 copper layers, 1.6 mm) with pcbnew on
-# 11 October 2026, read-only. wiki/mainboard_placement.md says 44 x 65 mm; the
+# 11 October 2026, read-only. wiki/history/hardware/mainboard_placement.md says 44 x 65 mm; the
 # high case uses that. pcb/cansat_radio/cansat_radio.kicad_pcb has no outline and no
 # footprints, so the RF board diameter is an assumption.
 MAIN_PCB_MM = (44.0, 64.0)

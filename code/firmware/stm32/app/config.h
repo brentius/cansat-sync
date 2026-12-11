@@ -38,6 +38,15 @@
 #define APP_TRIG_MAX_PULSE_US 20000u
 #define APP_RADIO_FREQUENCY_HZ 869525000u
 #define APP_RADIO_POWER_DBM 14
+/* CS-AIR v2 Slot R1 (uplink CMD) and Slot T2 (REPLY) timing, protocol
+ * document section 5. The RX guard follows the measured TELEM airtime; the
+ * window itself is bounded so SPI2 stays free for the NOR logger. */
+#define APP_RADIO_RX_GUARD_US 2800u
+#define APP_RADIO_RX_WINDOW_PAD_US 150000u
+#define APP_RADIO_RX_WINDOW_FLIGHT_US 80000u
+#define APP_RADIO_REPLY_SLOT_US 240000u
+/* Rule 14 trial length when SET_RADIO_STAGE arg[3] is zero (section 8). */
+#define APP_RADIO_TRIAL_DEFAULT_S 5u
 /* TCXO 1.8 V is an [assumed] placeholder pending module/manual confirmation. */
 #define APP_RADIO_TCXO_MV 1800u
 #define APP_RADIO_DUTY 0.10

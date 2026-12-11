@@ -1,0 +1,300 @@
+{
+  "height_stack": [
+    {
+      "item": "Bottom bulkhead (window in 1.5 mm counterbore, 1.0 mm recess)",
+      "z_bottom": 0.0,
+      "thickness": 2.5,
+      "z_top": 2.5,
+      "tag": "design",
+      "note": ""
+    },
+    {
+      "item": "Air gap, window to lens front",
+      "z_bottom": 2.5,
+      "thickness": 0.5,
+      "z_top": 3.0,
+      "tag": "design",
+      "note": ""
+    },
+    {
+      "item": "Optical stack: lens front to back of camera board and its parts",
+      "z_bottom": 3.0,
+      "thickness": 30.0,
+      "z_top": 33.0,
+      "tag": "assumed",
+      "note": "Camera body listed 19.8 mm deep; 2.5 mm M12 lens 18 mm long; adapter depth not published. MEASURE."
+    },
+    {
+      "item": "Cradle floor (carries battery)",
+      "z_bottom": 33.0,
+      "thickness": 2.0,
+      "z_top": 35.0,
+      "tag": "design",
+      "note": "sized by landing case, see LOADS"
+    },
+    {
+      "item": "Foam pad",
+      "z_bottom": 35.0,
+      "thickness": 0.5,
+      "z_top": 35.5,
+      "tag": "design",
+      "note": ""
+    },
+    {
+      "item": "Battery pack",
+      "z_bottom": 35.5,
+      "thickness": 67.8,
+      "z_top": 103.3,
+      "tag": "vendor",
+      "note": ""
+    },
+    {
+      "item": "Foam pad",
+      "z_bottom": 103.3,
+      "thickness": 0.5,
+      "z_top": 103.8,
+      "tag": "design",
+      "note": ""
+    },
+    {
+      "item": "RF board (all parts on the top face)",
+      "z_bottom": 103.8,
+      "thickness": 1.6,
+      "z_top": 105.4,
+      "tag": "design",
+      "note": ""
+    },
+    {
+      "item": "GNSS patch",
+      "z_bottom": 105.4,
+      "thickness": 7.4,
+      "z_top": 112.8,
+      "tag": "vendor",
+      "note": ""
+    },
+    {
+      "item": "Top bulkhead skin over the patch",
+      "z_bottom": 112.8,
+      "thickness": 0.6,
+      "z_top": 113.4,
+      "tag": "design",
+      "note": "three 0.2 mm layers; RF-transparent"
+    }
+  ],
+  "total_height": 113.4,
+  "height_margin": 1.6,
+  "diameter": 64.0,
+  "diameter_margin_radial": 1.0,
+  "clearances": [
+    {
+      "item": "MAIN part corner to sleeve",
+      "clearance": 2.82
+    },
+    {
+      "item": "MAIN board edge to rod boss (x)",
+      "clearance": 1.0
+    },
+    {
+      "item": "Pi part corner to sleeve",
+      "clearance": 6.67
+    },
+    {
+      "item": "Pi board edge to rod boss (x)",
+      "clearance": 6.0
+    },
+    {
+      "item": "POWER part corner to sleeve",
+      "clearance": 2.21
+    },
+    {
+      "item": "POWER board edge to rod boss (y)",
+      "clearance": 1.0
+    },
+    {
+      "item": "Rod boss to sleeve",
+      "clearance": 1.88
+    },
+    {
+      "item": "Battery box corner to rod boss",
+      "clearance": 0.35
+    },
+    {
+      "item": "Temperature duct inner wall to MAIN parts",
+      "clearance": 5.95
+    },
+    {
+      "item": "Radio antenna carrier to Pi parts",
+      "clearance": 9.35
+    },
+    {
+      "item": "Radio antenna face to sleeve",
+      "clearance": 1.3
+    },
+    {
+      "item": "Camera board corner to sleeve",
+      "clearance": 4.13
+    },
+    {
+      "item": "Camera board edge to post (x)",
+      "clearance": 2.0
+    },
+    {
+      "item": "GNSS patch corner to RF board edge",
+      "clearance": 11.25
+    }
+  ],
+  "geometry": {
+    "box_x": 20.75,
+    "box_y": 11.75,
+    "rod_r": 26.62,
+    "boss_out": 29.12,
+    "main_back": 13.75,
+    "main_front": 15.35,
+    "main_top": 19.85,
+    "pi_back": 14.25,
+    "pi_top": 19.15,
+    "power_back": 22.75,
+    "power_top": 27.35,
+    "fpc_outer": 29.7
+  },
+  "printed_mass_g": {
+    "Sleeve (incl. temperature duct walls)": 30.2,
+    "Bottom bulkhead + 4 camera-bay posts": 8.7,
+    "Battery cradle (floor, box, rod bosses, standoffs)": 15.8,
+    "Radio antenna carrier": 2.3,
+    "Top bulkhead (patch pocket, rod bosses, bridle ribs)": 8.3
+  },
+  "printed_total_g": 65.3,
+  "printed_allocated_g": 65.2,
+  "other_mass_g": {
+    "4 x M3 nylon tie rods + 8 nuts": 3.2,
+    "14 x M2/M2.5 nylon screws and nuts (boards, camera)": 2.1,
+    "Polycarbonate window, 30 mm x 1.5 mm": 1.3,
+    "Foam pads and vent filters": 0.6,
+    "Dyneema bridle loop (excl. swivel and canopy)": 0.4
+  },
+  "other_total_g": 7.6,
+  "other_allocated_g": 9.9,
+  "loads": [
+    {
+      "case": "Launch 20 g: whole can on rocket floor",
+      "load_n": 65.7,
+      "member": "Bottom bulkhead rim (bearing)",
+      "stress_mpa": 0.027,
+      "sf": null
+    },
+    {
+      "case": "Launch 20 g: battery on cradle floor",
+      "load_n": 19.6,
+      "member": "2.0 mm PETG floor, 20.5 mm span",
+      "stress_mpa": 1.34,
+      "sf": 29.8
+    },
+    {
+      "case": "Launch 20 g: camera hanging from floor",
+      "load_n": 10.6,
+      "member": "4 x M2.5 nylon screws in tension",
+      "stress_mpa": null,
+      "sf": 64.0
+    },
+    {
+      "case": "Rule 9, 50 N on one bridle point",
+      "load_n": 50.0,
+      "member": "Top-bulkhead bridge 3.5 x 8 x 2 mm",
+      "stress_mpa": 8.2,
+      "sf": 4.9
+    },
+    {
+      "case": "Rule 9, 50 N shared by two rods (worst)",
+      "load_n": 50.0,
+      "member": "M3 nylon tie rod",
+      "stress_mpa": 5.0,
+      "sf": 10.0
+    }
+  ],
+  "landing": [
+    {
+      "stop_mm": 50,
+      "decel_g": 123,
+      "battery_load_n": 121,
+      "floor_stress_mpa": 8.3,
+      "floor_sf": 4.84,
+      "floor_sf_if_1p5mm": 2.72
+    },
+    {
+      "stop_mm": 25,
+      "decel_g": 247,
+      "battery_load_n": 242,
+      "floor_stress_mpa": 16.5,
+      "floor_sf": 2.42,
+      "floor_sf_if_1p5mm": 1.36
+    },
+    {
+      "stop_mm": 10,
+      "decel_g": 617,
+      "battery_load_n": 605,
+      "floor_stress_mpa": 41.3,
+      "floor_sf": 0.97,
+      "floor_sf_if_1p5mm": 0.54
+    }
+  ],
+  "parts": {
+    "battery": {
+      "x": 37.5,
+      "y": 19.5,
+      "z": 67.8,
+      "tag": "vendor",
+      "note": "KeepPower 2S1P NCR18650GA, max 19.5 x 37.5 x 67.8 mm (flight_computer_bom.md)"
+    },
+    "pi": {
+      "x": 30.0,
+      "z": 65.0,
+      "board": 1.4,
+      "parts": 3.5,
+      "tag": "vendor",
+      "note": "Pi Zero 2 W 65 x 30 mm; part height above board assumed 3.5 mm (no headers fitted)"
+    },
+    "main": {
+      "x": 40.0,
+      "z": 60.0,
+      "board": 1.6,
+      "parts": 4.5,
+      "tag": "kicad",
+      "note": "pcb/cansat_main Edge.Cuts 40 x 60 mm; all parts on F.Cu; tallest part buzzer 4.5 mm"
+    },
+    "camera_board": {
+      "x": 38.0,
+      "y": 38.0,
+      "tag": "vendor",
+      "note": "Raspberry Pi Global Shutter Camera board 38 x 38 mm"
+    },
+    "gnss_patch": {
+      "x": 25.1,
+      "y": 25.1,
+      "z": 7.4,
+      "tag": "vendor",
+      "note": "Taoglas AGGP.25F.07.0060A 25.1 x 25.1 x 7.4 mm"
+    },
+    "rf_board": {
+      "d": 58.0,
+      "t": 1.6,
+      "tag": "design",
+      "note": "RF outline not drawn yet; this layout allocates a 58 mm disc"
+    },
+    "power_board": {
+      "y": 18.0,
+      "z": 60.0,
+      "board": 1.6,
+      "parts": 3.0,
+      "tag": "design",
+      "note": "POWER outline not drawn yet; this layout allocates 18 x 60 mm, parts <= 3 mm"
+    },
+    "lora_fpc": {
+      "w": 20.0,
+      "z": 69.3,
+      "t": 0.2,
+      "tag": "vendor",
+      "note": "Taoglas FXP895.07.0200C 69.3 x 20 x 0.2 mm"
+    }
+  }
+}

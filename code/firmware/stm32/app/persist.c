@@ -66,6 +66,10 @@ void app_persist_save(app_t *a)
     put(p+100,checkpoint?a->log.writer:a->saved_writer,4);
     put(p+104,checkpoint?a->log.sequence:a->saved_sequence,4);
     p[108]=(checkpoint || (!a->log_ready && a->saved_log_valid))?1u:0u;
+    /* CS-AIR v2 committed radio setting and command sequence (Rule 14 retune
+     * survives a warm reset). Bytes 144..157 stay inside the CRC-16 at 158. */
+    p[144]=a->active_ch; p[145]=(uint8_t)a->active_power_dbm;
+    p[146]=a->last_cmd_seq; p[147]=a->cmd_ack_toggle?1u:0u;
     put(p+158,cs_crc16(p,158,UINT16_MAX),2);
     /* Invalidate first; an interrupted write fails validation. */
     uint32_t zero=0; board_persist_write(&zero,0,4);
@@ -96,6 +100,14 @@ bool app_persist_restore(app_t *a)
     a->saved_writer=(uint32_t)get(p+100,4); a->saved_sequence=(uint32_t)get(p+104,4);
     a->saved_log_valid=p[108]!=0;
     a->shutdown_requested=p[96]!=0;
+    /* A v1 record leaves 144..147 zero: keep the compiled-in channel 4 and
+     * power 14 dBm instead of treating "channel 0" as configured. */
+    if((p[144]|p[145]|p[146]|p[147])!=0 && p[144]<CS_RADIO_CHANNELS &&
+       (int8_t)p[145]>= -9 && (int8_t)p[145]<=14) {
+        a->active_ch=p[144]; a->active_freq_hz=cs_radio_channel_hz(p[144]);
+        if(p[145]) a->active_power_dbm=(int8_t)p[145];
+        a->last_cmd_seq=p[146]; a->cmd_ack_toggle=(p[147]&1u)!=0;
+    }
     duty_restore(p,&a->downlink.limiter,saved,used);
     a->persist_invalid=false; a->restored=true; return true;
 }

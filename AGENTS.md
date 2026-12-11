@@ -12,9 +12,21 @@ Keep local work in this project folder unless the user requests an update to a D
 
 ## Project records and verification
 
-Start with the README, relevant source and available project records in BOTS/PLANS/. Verify current status against evidence. Keep changing plans, status and decisions in BOTS/PLANS/ when that folder is available. Read applicable role files in BOTS/AGENTS/ before specialist delegation when present; do not invent missing roles or records.
+Start with the README and BOTS/PLANS/README.md when available, then relevant source and task-specific records. Verify current status against evidence. Keep changing plans, status and decisions in BOTS/PLANS/ when that folder is available. Read applicable role files in BOTS/AGENTS/ before specialist delegation when present; do not invent missing roles or records.
 
 Preserve raw measurements, logs and unrelated work. Distinguish assumptions, calculations, simulations and physical measurements. Run checks appropriate to the task and state what was actually verified. Coordinate changes to shared interfaces with affected owners.
+
+## Context retrieval and handoffs
+
+Use BOTS/PLANS/README.md as a routing index. Read the status and decision sections relevant to the assignment, then the applicable plan, interface contract and evidence. Search headings, dates and task terms before opening long records; do not load the whole plans folder into every agent. Newer applicable user decisions supersede older plans, but claims still need source or observed evidence.
+
+At a meaningful checkpoint, update a concise current handoff near the top of STATUS.md in place: objective, verified delta, evidence paths/revision, unresolved issue and next action. Aim for 300-500 words for that current section; retain detailed history and raw evidence in their existing records. Create another Markdown file only for a distinct maintained plan, contract or substantial analysis. The orchestrator owns shared status updates during parallel work.
+
+Give a delegate a bounded brief with intent, owned paths, baseline/revision, constraints, acceptance checks and selected context/evidence paths. Confirm those files exist in its checkout or machine. Local BOTS records are not guaranteed to be tracked or available elsewhere; recover missing context from the original checkout, source and available records, and check live job state before resuming recorded runs. Do not copy credentials or assume an old summary is current.
+
+## Workflow skills
+
+Personal sol-loop and full-stop skills are maintained under ~/.agents/skills/ and exposed to Claude under ~/.claude/skills/. Use them when requested, not for every task. An explicit sol-loop request, or full-stop on a substantive implementation change, authorizes one GPT Sol reviewer at medium effort with a default budget of three total rounds, unless the user specifies otherwise. This exception to the DeepSeek default applies only to the requested review. Honor an explicitly named model/effort, report unavailable reviewers and never silently substitute. Full-stop leaves work ready for user approval and never merges; evidence and existing hardware/commitment authorization requirements still apply.
 
 ## Autonomy and completion
 
@@ -47,7 +59,7 @@ Keep handoffs brief: completed work, changed files, relevant evidence or checks,
 
 ### Models and token spend
 
-- Use **Luna (`gpt-6-luna`) for Codex subagents**. For Claude subagents, default to **Sonnet (`sonnet`) at high/xhigh effort**; use **Opus (`opus`) at a lower effort (low/medium)** instead when it is likely to do the task better than Sonnet at xhigh, such as subtle reasoning, safety-critical embedded code, cross-document consistency or independent review. Select the model and effort explicitly at launch; do not inherit a more expensive parent model or effort.
-- Use other higher-cost subagent models or settings only when the user explicitly requests them. If the requested model is unavailable, report that limitation and complete suitable work directly instead of silently switching models.
+- Use DeepSeek V4.1 Flash 1017 on OpenCode Go (`opencode-go/deepseek-v4.1-flash`) for subagents by default. Only use other models for subagents if deemed necessary. This takes precedence over other project guidance on subagent model selection.
+- Select the model and reasoning effort explicitly at launch where supported. Prefer the lowest reasoning effort sufficient for the task. If a model the user explicitly requested is unavailable, report the limitation and complete suitable work directly.
 - Pass only relevant context, keep assignments focused, and request concise outputs. Avoid unnecessary full-history copies, repeated file reads, redundant checks, and excessive polling.
 - Check the selected model when the environment exposes it. These instructions guide delegation; model selection must also be set in the actual launch parameters or agent configuration.

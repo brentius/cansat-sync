@@ -120,7 +120,7 @@ a whole DONE frame accepted before an exception. Actual UART acceptance/drain an
 OS halt need bench verification. SIGTERM stops cleanly without calling poweroff.
 Heartbeat/control may continue during cleanup. Final post-sync wire acknowledgements
 cannot be present in the already closed SD log. Inspect journal and STM32 logs for
-that tail. See the [implementation report](../../../wiki/flight_software.md).
+that tail. See the [implementation report](../../../wiki/software/flight_software.md).
 
 For a read-only root, provision all packages/map/config/unit beforehand; enable
 the OS overlay/read-only-root mechanism, place runtime state in tmpfs, and keep

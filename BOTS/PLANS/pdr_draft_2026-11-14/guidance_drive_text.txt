@@ -1,0 +1,157 @@
+Preliminary Design Review Report Guidance
+Anonymity: do not include names or photographs of team members anywhere in this report. Use 
+'Student 1', 'Student 2', etc.
+Referencing: any use of generative AI, or text/figures copied from another source, must be 
+referenced with the tool/source name and date used. Unreferenced material cannot be marked. 
+Items that may require referencing, even after editing, include code snippets, components images 
+and AI generated reports.
+Page limit: 8 pages maximum (excluding the cover page), optional 10 page appendices limit. 
+Content beyond the limit will not be read. Submit PDR as a PDF document only.
+What should I include in my PDR?
+PDR Section What judges are looking for Primary marking criteria
+1. Team & Mission Clear roles. A mission with real 
+scientific/technical purpose
+Scientific value. Professional 
+competencies. Software and 
+hardware planned.
+2. Software Design
+Software approach identified: 
+languages, libraries, hardware 
+compatibility. Block diagrams 
+essential. Indicative code.
+Technical achievement. 
+Programming language/s. 
+General approach
+3. Project Planning Realistic milestones. Risks 
+identified with mitigations Professional competencies
+4. CanSat Design and Initial 
+Build
+Feasible, justified design 
+choices. Evidence of hands-on 
+progress (sketches, prototypes, 
+early tests)
+Technical achievement. 
+Scientific value. Capabilities 
+and limitations.
+5. Testing A credible plan to verify the 
+CanSat will work Technical achievement
+6. Outreach Who the team will reach and 
+how, before the CDR Outreach
+1. Team & Mission
+1.1 Team Organisation and Roles
+List each student (anonymised) and their role. One line each.
+• Student 1 — role
+• Student 2 — role
+• Student 3 — role
+1.2 Missions
+The primary mission (temperature/pressure telemetry) is fixed by the competition rules. Include a 
+statement – one – two sentences only – showing you understand the requirements. Do check that 
+criteria provided so that your plans don't contradict the guidelines (e.g. no motorised descent). 
+Secondary mission. One paragraph: what you will measure/do and why it has scientific, 
+technological or innovative value.Make sure your secondary mission adds something beyond the primary mission rather than 
+repeating it — e.g. don't just re-measure temperature/pressure for their own sake. Consider using 
+the primary sensors for a different purpose (e.g. deriving descent rate or altitude profile from the 
+pressure data or using temperature readings to study a specific atmospheric layer), adding a 
+genuinely new sensor or capability (acceleration, GPS, gas, light, sound, radiation), or applying the 
+primary data in a novel analysis (e.g. correlating pressure changes with parachute performance).
+Example: Our secondary mission uses the existing pressure sensor to calculate real-time descent 
+velocity, rather than just reporting raw pressure. We will cross-check this against an added 
+accelerometer to see how closely the two agree, giving us a simple way to validate parachute 
+performance during descent.
+2. Software Design
+Key software modules needed (sensing, telemetry, data storage) and feasibility. System 
+drawing/block diagram. 
+Example: CircuitPython, to match the Pi Pico kit and existing lab code. Planned modules: sensor read 
+(I2C, BMP280), telemetry packaging (string format), radio transmit (SPI, RFM96) and, for the 
+secondary mission, accelerometer read and onboard averaging. [basic block diagram attached]
+3. Project Planning
+3.1 Milestone plan
+List the 6-8 gating events between now and the CDR deadline - not a task-by-task breakdown. Use 
+Status: Done / In progress / Not started.
+A more detailed version task breakdown and schedule will be required for the CDR.
+Your plan:
+Milestone Target date Owner Status
+3.2 Team Skills and External Support
+Note which students cover which skill areas and any gaps, plus any mentor or external support 
+secured.Project 
+Management
+Outreach Programming Electronics
+Student 1
+Student 2
+Student 3
+Student 4
+3.3 Top Risks
+List your three most significant risks to project delivery and how you will manage them.
+Risk Likelihood / Impact Mitigation
+4. CanSat Design and Initial Build
+This is the core evidence of a workable idea. For each subsystem give a short, justified description 
+and, where possible, show initial engineering progress (a sketch, CAD, breadboard photo or early 
+test result) rather than a plan only.
+4.1 Mechanical Design
+Structure, materials and how the can volume/mass constraints will be met. Include a sketch.
+Example: Two-piece 3D-printed PETG shell, 64 mm diameter × 110 mm height to sit within the 66 
+mm/115 mm can envelope with clearance. PETG chosen over PLA for its higher impact resistance 
+during the ~20g launch load and landing. Internal foam padding around the electronics stack for 
+shock protection. 
+[sketch in appendix]
+4.2 Electrical Design
+Processor and sensor selection with justification. Include a block diagram if available.
+Example: Raspberry Pi Pico selected: low cost, strong documentation, and built-in ADC/I2C/SPI 
+support that matches the BMP280 and RFM96 kit components. For the secondary mission we are 
+shortlisting an MPU6050 accelerometer (I2C, low cost, well-supported in CircuitPython). Still 
+confirming current draw against the 3-hour continuous-operation requirement.
+4.3 Landing & Recovery System
+Parachute type and initial sizing calculation against target descent speed.Example: Flat hexagonal parachute (CD ≈ 0.8, easier to make than a hemispherical design). Using 
+drag = weight at terminal velocity: A = 2mg / (CD·ρ·v²). For m = 325 g and the guideline's 10 m/s 
+minimum descent speed: A = (2 × 0.325 × 9.81) / (0.8 × 1.225 × 10²) ≈ 0.065 m² (~650 cm²). We will 
+build a prototype at this size and drop-test it to check the achieved descent speed before the CDR.
+4.4 Ground Support Equipment
+Laptop, antenna and any other ground equipment required.
+Example: Laptop running Mu Editor plus a Python receive script; RFM96 radio module as the ground 
+receiver, matched to the CanSat's 433 MHz frequency. Meets the minimum requirement for 
+receiving the primary mission telemetry. We will review whether a directional Yagi antenna is 
+needed once we've tested range at a regional launch site.
+5. Testing
+The tests you plan to run before the CDR, and how you will know each has passed.
+Example:
+Test What it verifies Pass criteria
+Drop test with dummy mass Parachute sized correctly for 
+descent speed
+CanSat falls from 10 m in more 
+than 1 second
+Extended power-on test
+Battery/power budget 
+sufficient for flight duration
+CanSat still operational after 3 
+continuous hours
+Radio range test Communication maintained 
+over distance
+CanSat transmits at least 1 
+packet/second with no more 
+than occasional drops at 
+~300–400 m line-of-sight
+Corrupted/dropped-packet 
+handling
+The ground station code 
+doesn't crash or hang when a 
+packet is missing or garbled
+Send a malformed or 
+incomplete message; ground 
+station skips it and continues 
+logging the next valid packet 
+without stopping
+Mass & dimension check
+The assembled CanSat meets 
+the competition's physical 
+constraints
+Fully assembled CanSat 
+measures ≤66 mm diameter / 
+≤115 mm height and weighs 
+between 300–350 g
+Your plan (you must include your own tests, not replicate the examples):Test What it verifies Pass criteria
+6. Outreach
+Who you will reach (school, community, online) before the CDR deadline and through what 
+channels.
+Example: Presenting our project at the school's Year 9 STEM open day in November and posting 
+progress updates on the school's CanSat blog/Instagram. Aiming to reach around 150 students and 
+parents before the CDR.

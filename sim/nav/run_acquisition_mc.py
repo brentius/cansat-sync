@@ -12,7 +12,7 @@ code/cansat/coarse.Acquirer, which is given the map-day raster at 1 m/px. Truth 
 
 A fix is CORRECT when it is within 10 m horizontally of the truth (the T1 requirement) and FALSE otherwise. A
 false fix is the outcome that matters most, because neither the solver nor the navigation filter can detect
-one afterwards (wiki/navigation_closed_loop_simulation.md, section 9).
+one afterwards (wiki/studies/navigation_closed_loop_simulation.md, section 9).
 
 Position error is not the whole story for what happens next. The fine matcher that takes over looks for each
 landmark within a window around where the fix says it should appear, so what it needs is that the fix puts

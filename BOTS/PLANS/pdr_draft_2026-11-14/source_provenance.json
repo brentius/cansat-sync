@@ -1,0 +1,30 @@
+{
+  "retrieved_on": "2026-11-14",
+  "guidance": {
+    "id": "1hNw26tLk7Iz-TagNiDK-bo2z6jWvUOva",
+    "title": "PDR guidance.pdf",
+    "url": "https://drive.google.com/file/d/1hNw26tLk7Iz-TagNiDK-bo2z6jWvUOva/view",
+    "mime_type": "application/pdf",
+    "modified_time": "2026-11-02T21:03:20.101Z",
+    "source_pdf": "PDR_guidance_source.pdf",
+    "text": "guidance_drive_text.txt"
+  },
+  "guidelines": {
+    "id": "1CqrLnBajyVfQ7YMIJLVT1tdNgBAfVKk6",
+    "title": "2026 CANSAT regs.pdf",
+    "url": "https://drive.google.com/file/d/1CqrLnBajyVfQ7YMIJLVT1tdNgBAfVKk6/view",
+    "mime_type": "application/pdf",
+    "modified_time": "2026-11-02T17:25:52.048Z",
+    "text": "guidelines_drive_text.txt"
+  },
+  "design_reviews_folder": {
+    "id": "1Tv2qXCHXs_SOev3lte308d5yUNLh-U-3",
+    "observed_items": 0
+  },
+  "ofcom": {
+    "url": "https://www.ofcom.org.uk/siteassets/resources/documents/spectrum/interface-requirements/ir-2030.pdf",
+    "publication_date": "2026-10-23",
+    "checked": "IR2030/1/19; printed pages 13-14",
+    "scope": "Candidate airborne band, ERP ceiling, and duty-cycle alternative, not certification"
+  }
+}

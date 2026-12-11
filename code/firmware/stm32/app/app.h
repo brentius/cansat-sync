@@ -28,6 +28,8 @@ extern double sqrt(double);
 #define APP_LOG_EVENT 0x31u
 #define APP_LOG_RADIO 0x32u
 #define APP_LOG_ROUNDTRIP 0x33u
+#define APP_LOG_RADIO_CMD 0x34u
+#define APP_LOG_RADIO_REPLY 0x35u
 #define APP_PERSIST_BYTES 160u
 #define APP_LOG_QUEUE_CAP 44u /* 3520 B + core's two 256 B pages <4 KiB */
 #define APP_LOG_PAYLOAD_MAX 64u
@@ -78,6 +80,18 @@ typedef struct {
     bool first_imu_wire,trigger_first,nav_epoch_ready;
     uint8_t pending_event[8];
     cs_link_ack_t ack;
+    /* ---- CS-AIR v2 uplink command and Rule 14 retune state ---- */
+    uint64_t last_telem_tx_us, radio_rx_arm_us, reply_due_us, trial_deadline_us, beacon_override_until_us;
+    uint32_t active_freq_hz, saved_freq_hz;
+    uint16_t rx_cmd_count, last_radio_crc_errs;
+    uint8_t active_ch, saved_ch, active_sf, saved_sf, last_cmd_seq, radio_errsum, staged_token, beacon_mode;
+    int8_t active_power_dbm, saved_power_dbm;
+    bool radio_listen_armed, reply_pending, reply_immediate, trial_active, cmd_ack_toggle;
+    /* Values proposed by SET_RADIO_STAGE, committed by CONFIRM_RADIO. */
+    uint32_t staged_freq_hz, staged_trial_us;
+    uint8_t staged_ch, staged_sf;
+    int8_t staged_power_dbm;
+    cs_reply_t pending_reply, last_reply;
 } app_t;
 bool app_init(app_t *app);
 void app_poll(app_t *app); /* poll board, drain queues, tasks, kick watchdog */
