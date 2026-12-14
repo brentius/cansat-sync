@@ -4,10 +4,10 @@
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
 
-# 1. Python 3.12 virtual environment with the pinned toolchain.
+# 1. Python 3.15 virtual environment with the pinned toolchain.
 if (-not (Test-Path "$Root\.venv\Scripts\python.exe")) {
     $py = Get-Command py -ErrorAction SilentlyContinue
-    if ($py) { & py -3.12 -m venv "$Root\.venv" } else { & python -m venv "$Root\.venv" }
+    if ($py) { & py -3.15 -m venv "$Root\.venv" } else { & python -m venv "$Root\.venv" }
 }
 & "$Root\.venv\Scripts\python.exe" -m pip install --upgrade pip
 & "$Root\.venv\Scripts\python.exe" -m pip install -r "$Root\requirements.txt"

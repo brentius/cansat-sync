@@ -1,4 +1,4 @@
-# Host development environment for CANSAT (Python 3.12).
+# Host development environment for CANSAT (Python 3.15).
 # Install into a project venv:  python -m pip install -r requirements.txt
 #
 # The flight-software gate (code/tools/verify_flight.py) and the full target link

@@ -7,7 +7,7 @@ The repo carries everything needed to resume work: source, KiCad projects, wiki,
 | Tool | Needed for | Notes |
 | --- | --- | --- |
 | Git | everything | On Windows, Git for Windows also provides `pdftotext` and Git Bash |
-| Python 3.12 | code, sims, tests | `py -3.12` on Windows; the setup script makes a `.venv` |
+| Python 3.15 | code, sims, tests | `py -3.15` on Windows; the setup script makes a `.venv` |
 | KiCad 10 | `pcb/` | Not on PATH by default. A per-user install puts it at `%LOCALAPPDATA%\Programs\KiCad\10.0\bin\` |
 | Tectonic | building the PDR PDF from `output/pdf/pdr/*.tex` | Optional |
 | Claude Code | agent workflow | The project plugin (superpowers) is enabled from `.claude/settings.json` on first run |

@@ -5,8 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 
-# 1. Python 3.12 virtual environment with the pinned toolchain.
-PY="$(command -v python3.12 || command -v python3)"
+# 1. Python 3.15 virtual environment with the pinned toolchain.
+PY="$(command -v python3.15 || command -v python3)"
 [ -x "$ROOT/.venv/bin/python" ] || "$PY" -m venv "$ROOT/.venv"
 "$ROOT/.venv/bin/python" -m pip install --upgrade pip
 "$ROOT/.venv/bin/python" -m pip install -r "$ROOT/requirements.txt"
