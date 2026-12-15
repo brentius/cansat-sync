@@ -19280,6 +19280,17 @@
 		(layer "Edge.Cuts")
 		(uuid "3c77cd1a-f8cc-4ca8-a473-fde076a03bfc")
 	)
+	(gr_text "J1"
+		(at 102 97 0)
+		(layer "F.SilkS")
+		(uuid "1e3369f9-117f-4e27-b561-279113e7d3e1")
+		(effects
+			(font
+				(size 0.84 0.84)
+				(thickness 0.1344)
+			)
+		)
+	)
 	(gr_text "J2  PI"
 		(at 110 113.7 0)
 		(layer "F.SilkS")
@@ -19303,9 +19314,9 @@
 		)
 	)
 	(gr_text "B0"
-		(at 117 73.7 0)
+		(at 119.5 75.5 0)
 		(layer "F.SilkS")
-		(uuid "ef1b1746-b233-4c8c-bd5b-74634366e4c9")
+		(uuid "b287ddc4-2758-4502-8798-941f4b1e0f17")
 		(effects
 			(font
 				(size 0.84 0.84)
@@ -19390,6 +19401,17 @@
 			)
 		)
 	)
+	(gr_text "J3 XTR"
+		(at 135.8 106.5 0)
+		(layer "F.SilkS")
+		(uuid "dd76f678-dcca-4a14-8a7a-84de97cd8fe4")
+		(effects
+			(font
+				(size 0.84 0.84)
+				(thickness 0.1344)
+			)
+		)
+	)
 	(gr_text "S"
 		(at 139.25 90 0)
 		(layer "F.SilkS")
@@ -19412,47 +19434,14 @@
 			)
 		)
 	)
-	(gr_text "J1  NTC"
-		(at 102 94.8 0)
-		(layer "F.SilkS")
-		(uuid "25a19c2d-a094-4308-9211-a279360c3e3a")
-		(effects
-			(font
-				(size 0.84 0.84)
-				(thickness 0.1344)
-			)
-		)
-	)
-	(gr_text "J3  XTR"
-		(at 135.6 103.5 0)
-		(layer "F.SilkS")
-		(uuid "f8429f11-7d9b-45d7-a1ae-b0bb0592524a")
-		(effects
-			(font
-				(size 0.84 0.84)
-				(thickness 0.1344)
-			)
-		)
-	)
 	(gr_text "MAIN  A"
-		(at 132 109 0)
+		(at 134.8 109 0)
 		(layer "F.SilkS")
-		(uuid "9a8da168-8877-4ae7-b070-44f42a1c5b17")
+		(uuid "ff7db1b9-29db-4783-b1a8-2b118bbd96cb")
 		(effects
 			(font
 				(size 1 1)
 				(thickness 0.16)
-			)
-		)
-	)
-	(gr_text "CanSat    /    MAIN"
-		(at 120 85 0)
-		(layer "F.SilkS")
-		(uuid "e6a27b73-0dcc-4446-8b61-3caf57ac2494")
-		(effects
-			(font
-				(size 1.5 1.5)
-				(thickness 0.24)
 			)
 		)
 	)
@@ -19596,6 +19585,18 @@
 			(font
 				(size 0.86 0.86)
 				(thickness 0.1376)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "CanSat   /   MAIN"
+		(at 120 85 0)
+		(layer "B.SilkS")
+		(uuid "02de7896-d399-4b75-8610-3d05737a572a")
+		(effects
+			(font
+				(size 1.55 1.55)
+				(thickness 0.248)
 			)
 			(justify mirror)
 		)
