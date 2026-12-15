@@ -8400,16 +8400,6 @@
 	)
 	(wire
 		(pts
-			(xy 167.64 297.18) (xy 165.1 297.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "17476850-52fc-41bc-af4b-0d366142a1ab")
-	)
-	(wire
-		(pts
 			(xy 508 284.48) (xy 508 281.94)
 		)
 		(stroke
@@ -9237,16 +9227,6 @@
 			(type default)
 		)
 		(uuid "54da1ca0-2852-41e3-856c-0ab29ebf2865")
-	)
-	(wire
-		(pts
-			(xy 401.32 53.34) (xy 398.78 53.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "54eb664c-8df4-4206-bada-5735f7d2b279")
 	)
 	(wire
 		(pts
@@ -10220,6 +10200,16 @@
 	)
 	(wire
 		(pts
+			(xy 382.27 53.34) (xy 401.32 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a43bbbdc-90f7-48f8-9b59-8a6195d9137a")
+	)
+	(wire
+		(pts
 			(xy 168.91 121.92) (xy 171.45 121.92)
 		)
 		(stroke
@@ -10517,6 +10507,16 @@
 			(type default)
 		)
 		(uuid "bad5ef2e-74cd-449e-8757-3a58409266b4")
+	)
+	(wire
+		(pts
+			(xy 148.59 297.18) (xy 167.64 297.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bbdfd1e6-dc13-4e89-a2e0-c0a38f0e55c4")
 	)
 	(wire
 		(pts
@@ -11459,7 +11459,7 @@
 		(uuid "0ab3480a-1e61-414f-86f8-4e1ed35cfe49")
 	)
 	(label "IMU_SCK"
-		(at 398.78 53.34 180)
+		(at 382.27 53.34 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -11509,7 +11509,7 @@
 		(uuid "51af4f75-0c59-4ce2-b7fe-b1e198d9fe01")
 	)
 	(label "WP_N"
-		(at 165.1 297.18 180)
+		(at 148.59 297.18 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -14934,7 +14934,7 @@
 			)
 		)
 		(property "Value" "AO3401A"
-			(at 44.768 222.166 0)
+			(at 36.83 222.166 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15336,7 +15336,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G125DCUR"
-			(at 383.54 233.68 0)
+			(at 394.97 233.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25676,7 +25676,7 @@
 			)
 		)
 		(property "Value" "MS561101BA03-50"
-			(at 525.78 49.53 0)
+			(at 532.13 49.53 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
