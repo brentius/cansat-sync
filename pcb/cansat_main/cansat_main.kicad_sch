@@ -3,36 +3,8 @@
 	(generator "eeschema")
 	(generator_version "10.99")
 	(uuid "18918ba5-bae3-4e3b-9ba6-1c5ac25e6e04")
-	(paper "A3")
+	(paper "A2")
 	(lib_symbols)
-	(no_connect
-		(at 332.74 203.2)
-		(uuid "0f89c674-330c-4f48-9b82-8c8bec48b3d7")
-	)
-	(no_connect
-		(at 373.38 170.18)
-		(uuid "76320dd0-7bb8-4aa6-b913-ef3e2f3bff19")
-	)
-	(no_connect
-		(at 373.38 180.34)
-		(uuid "89d8dafb-3b66-4c17-b8ce-629f36b82bd8")
-	)
-	(no_connect
-		(at 373.38 193.04)
-		(uuid "c8ca3305-9596-4755-9ed6-2d1355b181f3")
-	)
-	(no_connect
-		(at 373.38 195.58)
-		(uuid "de3d5557-f1b2-40ba-aa28-49772f694222")
-	)
-	(no_connect
-		(at 373.38 172.72)
-		(uuid "e0386a02-2307-497e-a54f-15a771eecd95")
-	)
-	(no_connect
-		(at 332.74 200.66)
-		(uuid "f1a238cf-ae99-4e50-b27d-b26b69269a32")
-	)
 	(sheet_instances
 		(path "/"
 			(page "1")
