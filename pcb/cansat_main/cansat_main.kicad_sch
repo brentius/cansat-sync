@@ -14756,7 +14756,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 383.54 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -16209,7 +16209,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-074K7L"
+		(property "MPN" "0603WAF4701T5E"
 			(at 185.42 234.95 0)
 			(hide yes)
 			(show_name no)
@@ -16368,7 +16368,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 427.99 140.97 0)
 			(hide yes)
 			(show_name no)
@@ -17540,7 +17540,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10A225KP8NNNC"
+		(property "MPN" "CL10A225KO8NNNC"
 			(at 160.02 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -17621,7 +17621,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 383.54 140.97 0)
 			(hide yes)
 			(show_name no)
@@ -17780,7 +17780,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 166.37 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -17861,7 +17861,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 157.48 340.36 0)
 			(hide yes)
 			(show_name no)
@@ -17944,7 +17944,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 198.12 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -18342,7 +18342,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B103KB8NNNC"
+		(property "MPN" "0603B103K500NT"
 			(at 83.82 304.8 0)
 			(hide yes)
 			(show_name no)
@@ -18584,7 +18584,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-07100KL"
+		(property "MPN" "0603WAF1003T5E"
 			(at 35.56 251.46 0)
 			(hide yes)
 			(show_name no)
@@ -18667,7 +18667,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 193.04 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -18906,7 +18906,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 213.36 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -19067,7 +19067,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 203.2 294.64 0)
 			(hide yes)
 			(show_name no)
@@ -19382,7 +19382,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-07100KL"
+		(property "MPN" "0603WAF1003T5E"
 			(at 477.52 334.01 0)
 			(hide yes)
 			(show_name no)
@@ -19699,7 +19699,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 534.67 287.02 0)
 			(hide yes)
 			(show_name no)
@@ -19938,7 +19938,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10A225KP8NNNC"
+		(property "MPN" "CL10A225KO8NNNC"
 			(at 424.18 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -20021,7 +20021,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 398.78 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -21170,7 +21170,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-074K7L"
+		(property "MPN" "0603WAF4701T5E"
 			(at 154.94 234.95 0)
 			(hide yes)
 			(show_name no)
@@ -21492,7 +21492,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 102.87 276.86 0)
 			(hide yes)
 			(show_name no)
@@ -21849,7 +21849,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 223.52 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -22436,7 +22436,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 189.23 340.36 0)
 			(hide yes)
 			(show_name no)
@@ -22595,7 +22595,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-07100KL"
+		(property "MPN" "0603WAF1003T5E"
 			(at 347.98 275.59 0)
 			(hide yes)
 			(show_name no)
@@ -22676,7 +22676,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 220.98 340.36 0)
 			(hide yes)
 			(show_name no)
@@ -22759,7 +22759,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 185.42 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -22918,7 +22918,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-071K5L"
+		(property "MPN" "0603WAF1501T5E"
 			(at 523.24 227.33 0)
 			(hide yes)
 			(show_name no)
@@ -23077,7 +23077,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-074K7L"
+		(property "MPN" "0603WAF4701T5E"
 			(at 546.1 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -23364,7 +23364,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 398.78 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -23601,7 +23601,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 427.99 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -23682,7 +23682,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 383.54 125.73 0)
 			(hide yes)
 			(show_name no)
@@ -24782,7 +24782,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-074K7L"
+		(property "MPN" "0603WAF4701T5E"
 			(at 505.46 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -25475,7 +25475,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710RL"
+		(property "MPN" "0603WAF100JT5E"
 			(at 218.44 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -26052,7 +26052,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 172.72 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -26211,7 +26211,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 218.44 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -26455,7 +26455,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 160.02 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -26772,7 +26772,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 411.48 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -27113,7 +27113,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10A225KP8NNNC"
+		(property "MPN" "CL10A225KO8NNNC"
 			(at 215.9 294.64 0)
 			(hide yes)
 			(show_name no)
@@ -27641,7 +27641,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-074K7L"
+		(property "MPN" "0603WAF4701T5E"
 			(at 215.9 234.95 0)
 			(hide yes)
 			(show_name no)
@@ -27949,7 +27949,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 208.28 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -28030,7 +28030,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 166.37 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -28260,7 +28260,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10B104KB8NNNC"
+		(property "MPN" "CC0603KRX7R9BB104"
 			(at 546.1 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -28754,7 +28754,7 @@
 				)
 			)
 		)
-		(property "MPN" "CL10A225KP8NNNC"
+		(property "MPN" "CL10A225KO8NNNC"
 			(at 176.53 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -28913,7 +28913,7 @@
 				)
 			)
 		)
-		(property "MPN" "RC0603FR-0710KL"
+		(property "MPN" "0603WAF1002T5E"
 			(at 298.45 275.59 0)
 			(hide yes)
 			(show_name no)
