@@ -15336,7 +15336,7 @@
 			)
 		)
 		(property "Value" "SN74LVC2G125DCUR"
-			(at 394.97 233.68 0)
+			(at 368.3 233.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25676,7 +25676,7 @@
 			)
 		)
 		(property "Value" "MS561101BA03-50"
-			(at 532.13 49.53 0)
+			(at 530.86 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
