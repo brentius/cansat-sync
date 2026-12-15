@@ -16499,7 +16499,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.00mm:PinHeader_1x04_P2.00mm_Vertical"
+		(property "Footprint" "MAIN:Wire_1x04_P2.00mm"
 			(at 546.1 205.74 0)
 			(hide yes)
 			(show_name no)
@@ -20815,7 +20815,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.00mm:PinHeader_1x04_P2.00mm_Vertical"
+		(property "Footprint" "MAIN:Wire_1x04_P2.00mm"
 			(at 92.71 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -25246,7 +25246,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.00mm:PinHeader_2x08_P2.00mm_Vertical"
+		(property "Footprint" "MAIN:Wire_2x08_P2.00mm"
 			(at 317.5 330.2 0)
 			(hide yes)
 			(show_name no)
@@ -26825,7 +26825,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.00mm:PinHeader_2x04_P2.00mm_Vertical"
+		(property "Footprint" "MAIN:Wire_2x04_P2.00mm"
 			(at 387.35 330.2 0)
 			(hide yes)
 			(show_name no)
@@ -27400,7 +27400,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.00mm:PinHeader_2x10_P2.00mm_Vertical"
+		(property "Footprint" "MAIN:Wire_2x10_P2.00mm"
 			(at 492.76 205.74 0)
 			(hide yes)
 			(show_name no)
