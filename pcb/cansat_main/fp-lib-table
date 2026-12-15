@@ -1,0 +1,4 @@
+(fp_lib_table
+ (version 7)
+ (lib (name "MAIN")(type "KiCad")(uri "${KIPRJMOD}/MAIN.pretty")(options "")(descr "CanSat direct wire terminations derived from KiCad 2 mm pin headers"))
+)
