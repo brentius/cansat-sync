@@ -9425,6 +9425,12 @@
 		(uuid "0447d9ec-b974-4107-8b78-16c65977faae")
 	)
 	(junction
+		(at 332.74 363.22)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "05649185-2e6c-4691-ad6b-ecc3cd21858f")
+	)
+	(junction
 		(at 71.12 40.64)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -9479,6 +9485,12 @@
 		(uuid "21e9ded5-e5c1-4d5b-a2d4-55fe830212c9")
 	)
 	(junction
+		(at 480.06 226.06)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "33fef9fb-c507-4a6f-9a55-ada7e37c1736")
+	)
+	(junction
 		(at 157.48 210.82)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -9495,6 +9507,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "44b491cb-0a38-4505-98a1-7250d875c4cc")
+	)
+	(junction
+		(at 480.06 210.82)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4bd1e890-e422-4684-961f-e165c7da0c78")
 	)
 	(junction
 		(at 68.58 40.64)
@@ -9539,16 +9557,40 @@
 		(uuid "7123e5ca-1d27-4b0e-ab2e-01e2bb1c7e3f")
 	)
 	(junction
+		(at 332.74 353.06)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7920e487-3518-443f-964f-864acff376ed")
+	)
+	(junction
 		(at 198.12 60.96)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "7cb9cda7-1d9a-4a25-a1b4-b99b804c4e0b")
 	)
 	(junction
+		(at 480.06 231.14)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7f651487-539f-46af-bbfa-daaef02244fd")
+	)
+	(junction
+		(at 480.06 220.98)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "869068cf-6d0c-4f6e-8df1-6f907d0c1de6")
+	)
+	(junction
 		(at 411.48 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "86be12fd-865d-4b4e-8b8d-8a008bdca590")
+	)
+	(junction
+		(at 332.74 358.14)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "89d3930c-0647-42e5-8d9e-1b23317a2caf")
 	)
 	(junction
 		(at 213.36 90.17)
@@ -9609,6 +9651,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "cb3a66f0-fae2-4eeb-bad4-727db5223b7a")
+	)
+	(junction
+		(at 480.06 215.9)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cd79ef62-c97c-4191-a5c0-c6e871e45942")
 	)
 	(junction
 		(at 546.1 55.88)
@@ -10512,7 +10560,7 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 375.92) (xy 355.6 375.92)
+			(xy 345.44 375.92) (xy 365.76 375.92)
 		)
 		(stroke
 			(width 0)
@@ -16876,6 +16924,84 @@
 			(project "cansat_main"
 				(path "/18918ba5-bae3-4e3b-9ba6-1c5ac25e6e04"
 					(reference "#PWR020")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_name "PWR_FLAG_4")
+		(lib_id "power:PWR_FLAG")
+		(at 365.76 375.92 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "12567edb-85d0-460d-b37f-aa2156257553")
+		(property "Reference" "#FLG003"
+			(at 365.76 374.015 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 365.76 372.11 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 365.76 375.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 365.76 375.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 365.76 375.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "11398c5f-f3e0-439b-a3d5-a013f1aff668")
+		)
+		(instances
+			(project "cansat_main"
+				(path "/18918ba5-bae3-4e3b-9ba6-1c5ac25e6e04"
+					(reference "#FLG003")
 					(unit 1)
 				)
 			)
@@ -29513,84 +29639,6 @@
 			(project "cansat_main"
 				(path "/18918ba5-bae3-4e3b-9ba6-1c5ac25e6e04"
 					(reference "D5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_name "PWR_FLAG_4")
-		(lib_id "power:PWR_FLAG")
-		(at 355.6 375.92 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d4ae3c2f-bca4-445d-842c-095f82075d78")
-		(property "Reference" "#FLG003"
-			(at 355.6 374.015 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 355.6 372.11 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 355.6 375.92 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 355.6 375.92 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 355.6 375.92 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e70cf4e3-aa85-44a1-8a63-93cbd0a6a80c")
-		)
-		(instances
-			(project "cansat_main"
-				(path "/18918ba5-bae3-4e3b-9ba6-1c5ac25e6e04"
-					(reference "#FLG003")
 					(unit 1)
 				)
 			)
