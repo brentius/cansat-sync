@@ -181,7 +181,7 @@
 				(pins "1" "2" "3" "4")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.11 -1.11)
@@ -451,7 +451,7 @@
 				(pins "1" "2" "3" "4")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.11 -1.11)
@@ -721,7 +721,7 @@
 				(pins "1" "3" "5" "7" "2" "4" "6" "8")
 			)
 		)
-		(attr through_hole)
+		(attr through_hole exclude_from_pos_files)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -1.11 -1.11)
@@ -1504,8 +1504,8 @@
 		(descr "Hirose FH12, FFC/FPC connector, FH12-24S-0.5SH, 24 Pins per row (https://www.hirose.com/product/en/products/FH12/FH12-24S-0.5SH(55)/)")
 		(tags "connector Hirose FH12 horizontal")
 		(property "Reference" "J6"
-			(at -115.525 -115.875 0)
-			(layer "F.SilkS")
+			(at 0 1.8 0)
+			(layer "F.Fab")
 			(uuid "1fc4e11c-fa35-49ca-81d7-c957e19968f8")
 			(effects
 				(font
@@ -1515,8 +1515,9 @@
 			)
 		)
 		(property "Value" "POWER"
-			(at -115.525 -106.575 0)
+			(at 0 1.8 0)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "768715a8-824e-48eb-95f0-6791df82469c")
 			(effects
 				(font
@@ -8506,8 +8507,8 @@
 		(descr "Hirose FH12, FFC/FPC connector, FH12-20S-0.5SH, 20 Pins per row (https://www.hirose.com/product/en/products/FH12/FH12-24S-0.5SH(55)/)")
 		(tags "connector Hirose FH12 horizontal")
 		(property "Reference" "J4"
-			(at 111.925 56.325 180)
-			(layer "F.SilkS")
+			(at 0 1.8 180)
+			(layer "F.Fab")
 			(uuid "2044feb5-ca62-48b0-8c0d-0f89c65508ae")
 			(effects
 				(font
@@ -8517,8 +8518,9 @@
 			)
 		)
 		(property "Value" "RF"
-			(at 111.925 47.025 180)
+			(at 0 1.8 180)
 			(layer "F.Fab")
+			(hide yes)
 			(uuid "76d2ef41-368a-4ace-9dbf-6e8251de5bf6")
 			(effects
 				(font
