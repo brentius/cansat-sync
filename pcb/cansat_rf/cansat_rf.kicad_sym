@@ -1007,7 +1007,7 @@
 			)
 		)
 		(property "Value" "MAX-M10S"
-			(at 11.43 16.51 0)
+			(at 13.97 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
