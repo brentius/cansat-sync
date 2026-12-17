@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "cansat_rf")(type "KiCad")(uri "${KIPRJMOD}/cansat_rf.pretty")(options "")(descr "CanSat RF: Ebyte E22-900M22S from the manual v1.20 drawing"))
+)
