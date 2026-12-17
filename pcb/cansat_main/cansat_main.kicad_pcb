@@ -1497,14 +1497,14 @@
 		(layer "F.Cu")
 		(uuid "14e23168-8b8c-46e8-85ba-ee675fd60d43")
 		(transform
-			(translate 9.075 3.025)
+			(translate 123.5 115.2)
 			(rotate 0)
 			(scale 1 1)
 		)
 		(descr "Hirose FH12, FFC/FPC connector, FH12-24S-0.5SH, 24 Pins per row (https://www.hirose.com/product/en/products/FH12/FH12-24S-0.5SH(55)/)")
 		(tags "connector Hirose FH12 horizontal")
 		(property "Reference" "J6"
-			(at 0 -3.7 0)
+			(at -114.425 -115.875 0)
 			(layer "F.SilkS")
 			(uuid "1fc4e11c-fa35-49ca-81d7-c957e19968f8")
 			(effects
@@ -1515,7 +1515,7 @@
 			)
 		)
 		(property "Value" "POWER"
-			(at 0 5.6 0)
+			(at -114.425 -106.575 0)
 			(layer "F.Fab")
 			(uuid "768715a8-824e-48eb-95f0-6791df82469c")
 			(effects
@@ -1526,7 +1526,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 0)
+			(at -114.425 -112.175 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "2046856b-9551-44de-887f-bee02b88602d")
@@ -1537,7 +1537,7 @@
 			)
 		)
 		(property "Description" "Generic connectable mounting pin connector, single row, 01x24, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 0 0 0)
+			(at -114.425 -112.175 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "02093d0c-6fd5-4824-97cd-d87c980a99d5")
@@ -7470,14 +7470,14 @@
 		(layer "F.Cu")
 		(uuid "4e768bb2-fca9-4a6b-828e-8abc162463e4")
 		(transform
-			(translate 128 68)
+			(translate 128 69)
 			(rotate 0)
 			(scale 1 1)
 		)
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP2"
-			(at 0 0 0)
+			(at 0 -1 0)
 			(layer "F.Fab")
 			(uuid "34504a4a-acde-4f29-82dd-87fc902d89f1")
 			(effects
@@ -7488,7 +7488,7 @@
 			)
 		)
 		(property "Value" "TP"
-			(at 0 0 0)
+			(at 0 -1 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "cec302d6-7010-4012-acf7-6c95a78a272a")
@@ -7500,7 +7500,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at -92.225 -29.995 0)
+			(at -92.225 -30.995 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -7513,7 +7513,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at -92.225 -29.995 0)
+			(at -92.225 -30.995 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -8372,14 +8372,14 @@
 		(layer "F.Cu")
 		(uuid "5fb33076-b542-40bb-8efd-4f82ca8cac0a")
 		(transform
-			(translate 125 68)
+			(translate 125 69)
 			(rotate 0)
 			(scale 1 1)
 		)
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP1"
-			(at 0 0 0)
+			(at 0 -1 0)
 			(layer "F.Fab")
 			(uuid "3adb16c7-c42e-43df-a68e-ef440db8c38d")
 			(effects
@@ -8390,7 +8390,7 @@
 			)
 		)
 		(property "Value" "TP"
-			(at 0 0 0)
+			(at 0 -1 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "c139755c-8bef-4653-929a-3a7d8356e115")
@@ -8402,7 +8402,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at -89.225 -33.545 0)
+			(at -89.225 -34.545 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -8415,7 +8415,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at -89.225 -33.545 0)
+			(at -89.225 -34.545 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -8499,14 +8499,14 @@
 		(layer "F.Cu")
 		(uuid "6191828b-98e9-4e35-9823-3833d47da07a")
 		(transform
-			(translate 8.075 11.975)
-			(rotate 0)
+			(translate 120 64.6)
+			(rotate 180)
 			(scale 1 1)
 		)
 		(descr "Hirose FH12, FFC/FPC connector, FH12-20S-0.5SH, 20 Pins per row (https://www.hirose.com/product/en/products/FH12/FH12-24S-0.5SH(55)/)")
 		(tags "connector Hirose FH12 horizontal")
 		(property "Reference" "J4"
-			(at 0 -3.7 0)
+			(at 111.925 56.325 180)
 			(layer "F.SilkS")
 			(uuid "2044feb5-ca62-48b0-8c0d-0f89c65508ae")
 			(effects
@@ -8517,7 +8517,7 @@
 			)
 		)
 		(property "Value" "RF"
-			(at 0 5.6 0)
+			(at 111.925 47.025 180)
 			(layer "F.Fab")
 			(uuid "76d2ef41-368a-4ace-9dbf-6e8251de5bf6")
 			(effects
@@ -8528,7 +8528,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 0)
+			(at 111.925 52.625 180)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "5c94a925-d1a1-4490-9169-17a87149637f")
@@ -8539,7 +8539,7 @@
 			)
 		)
 		(property "Description" "Generic connectable mounting pin connector, single row, 01x20, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 0 0 0)
+			(at 111.925 52.625 180)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "c3c2505a-452b-4550-860e-7370128b6562")
@@ -8550,7 +8550,7 @@
 			)
 		)
 		(property "KiLib_Generator" "connector/Hirose"
-			(at 0 0 0)
+			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "1b5b00a1-2f97-4be9-b419-bff7149d436f")
@@ -8562,7 +8562,7 @@
 			)
 		)
 		(property "MPN" "FH12-20S-0.5SH(55)"
-			(at 0 0 0)
+			(at 0 0 180)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -8840,7 +8840,7 @@
 			(uuid "e5fa014a-8612-4772-bd2d-5eb626893097")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 0 3.7 0)
+			(at 0 3.7 180)
 			(layer "F.Fab")
 			(uuid "cbfb10ce-2b4a-4098-ab43-4d4608baccaf")
 			(effects
@@ -8851,7 +8851,7 @@
 			)
 		)
 		(pad "1" smd rect
-			(at -4.75 -1.85)
+			(at -4.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "RADIO_RXEN")
@@ -8860,7 +8860,7 @@
 			(uuid "7dcd0d22-7298-4c71-aeaa-b67db61c0c20")
 		)
 		(pad "2" smd rect
-			(at -4.25 -1.85)
+			(at -4.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "RADIO_TXEN")
@@ -8869,7 +8869,7 @@
 			(uuid "667e1189-7909-4e0b-b5ed-66ab443d2885")
 		)
 		(pad "3" smd rect
-			(at -3.75 -1.85)
+			(at -3.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "RADIO_DIO1")
@@ -8878,7 +8878,7 @@
 			(uuid "bc57d376-4444-4469-8a28-90ed281b6791")
 		)
 		(pad "4" smd rect
-			(at -3.25 -1.85)
+			(at -3.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "RADIO_BUSY")
@@ -8887,7 +8887,7 @@
 			(uuid "c0d7c680-303c-4bfb-901a-652a339a9f0c")
 		)
 		(pad "5" smd rect
-			(at -2.75 -1.85)
+			(at -2.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "RADIO_RESET_N")
@@ -8896,7 +8896,7 @@
 			(uuid "ea1c28fb-4669-4be5-999a-f18e9e9076f5")
 		)
 		(pad "6" smd rect
-			(at -2.25 -1.85)
+			(at -2.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "RADIO_CS_N")
@@ -8905,7 +8905,7 @@
 			(uuid "4bd9e782-056d-4d2e-8b09-217200384fdd")
 		)
 		(pad "7" smd rect
-			(at -1.75 -1.85)
+			(at -1.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "AUX_MISO")
@@ -8914,7 +8914,7 @@
 			(uuid "2976c1eb-bf73-4163-b49c-8a13ad9d7200")
 		)
 		(pad "8" smd rect
-			(at -1.25 -1.85)
+			(at -1.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "AUX_MOSI")
@@ -8923,7 +8923,7 @@
 			(uuid "05a808ee-3454-4fc3-830f-1f5e2bd08e3f")
 		)
 		(pad "9" smd rect
-			(at -0.75 -1.85)
+			(at -0.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GND")
@@ -8932,7 +8932,7 @@
 			(uuid "dadb7c89-d465-47c2-a5dc-0701f23c25d9")
 		)
 		(pad "10" smd rect
-			(at -0.25 -1.85)
+			(at -0.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "AUX_SCK")
@@ -8941,7 +8941,7 @@
 			(uuid "991ba9ec-addd-4734-ab76-283690072a86")
 		)
 		(pad "11" smd rect
-			(at 0.25 -1.85)
+			(at 0.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GND")
@@ -8950,7 +8950,7 @@
 			(uuid "c581e951-ae16-4a86-bd00-56e745e41a41")
 		)
 		(pad "12" smd rect
-			(at 0.75 -1.85)
+			(at 0.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GNSS_RESET_N")
@@ -8959,7 +8959,7 @@
 			(uuid "346f1c13-7f59-485a-9c7f-d121b6ff47df")
 		)
 		(pad "13" smd rect
-			(at 1.25 -1.85)
+			(at 1.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GND")
@@ -8968,7 +8968,7 @@
 			(uuid "64e835a2-3968-44f0-825e-8bd1f762b189")
 		)
 		(pad "14" smd rect
-			(at 1.75 -1.85)
+			(at 1.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GNSS_PPS")
@@ -8977,7 +8977,7 @@
 			(uuid "b634553e-7c13-4bae-afd2-55e101a90538")
 		)
 		(pad "15" smd rect
-			(at 2.25 -1.85)
+			(at 2.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GND")
@@ -8986,7 +8986,7 @@
 			(uuid "21d1309d-276b-4b60-97ef-b53a5ddf4b4c")
 		)
 		(pad "16" smd rect
-			(at 2.75 -1.85)
+			(at 2.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "MCU_GNSS_RX")
@@ -8995,7 +8995,7 @@
 			(uuid "4a250a7c-209b-4cfa-a11b-4006b0c5ac2a")
 		)
 		(pad "17" smd rect
-			(at 3.25 -1.85)
+			(at 3.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GND")
@@ -9004,7 +9004,7 @@
 			(uuid "89233115-3603-4729-a41e-7bded6368d00")
 		)
 		(pad "18" smd rect
-			(at 3.75 -1.85)
+			(at 3.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "MCU_GNSS_TX")
@@ -9013,7 +9013,7 @@
 			(uuid "e134d922-4817-40d9-9f4d-a0ec214feae8")
 		)
 		(pad "19" smd rect
-			(at 4.25 -1.85)
+			(at 4.25 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GND")
@@ -9022,7 +9022,7 @@
 			(uuid "697d0af7-d13e-4a91-bc1f-012b144db2fe")
 		)
 		(pad "20" smd rect
-			(at 4.75 -1.85)
+			(at 4.75 -1.85 180)
 			(size 0.3 1.3)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "+3V3_AON")
@@ -9031,7 +9031,7 @@
 			(uuid "508e2028-6fcc-4968-8e83-0af0f370605f")
 		)
 		(pad "MP" smd rect
-			(at -6.65 1.4)
+			(at -6.65 1.4 180)
 			(size 1.8 2.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GND")
@@ -9040,7 +9040,7 @@
 			(uuid "19b2412d-8aa0-41ef-bb6c-e719a727a486")
 		)
 		(pad "MP" smd rect
-			(at 6.65 1.4)
+			(at 6.65 1.4 180)
 			(size 1.8 2.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(net "GND")
@@ -14401,14 +14401,14 @@
 		(layer "F.Cu")
 		(uuid "abb3763a-f7f6-40d1-96a6-0b1ceeed6f2e")
 		(transform
-			(translate 131 68)
+			(translate 131 69)
 			(rotate 0)
 			(scale 1 1)
 		)
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP3"
-			(at 0 0 0)
+			(at 0 -1 0)
 			(layer "F.Fab")
 			(uuid "6f5019ce-2e10-48d9-990b-3b2933bf85c3")
 			(effects
@@ -14419,7 +14419,7 @@
 			)
 		)
 		(property "Value" "TP"
-			(at 0 0 0)
+			(at 0 -1 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f12d3a09-532c-4ba1-a22b-5e458a05ab93")
@@ -14431,7 +14431,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at -91.675 -33.545 0)
+			(at -91.675 -34.545 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -14444,7 +14444,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at -91.675 -33.545 0)
+			(at -91.675 -34.545 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -15632,14 +15632,14 @@
 		(layer "F.Cu")
 		(uuid "c8e53d41-4ffe-47f1-8687-3c9ca6c9def2")
 		(transform
-			(translate 134 68)
+			(translate 134 69)
 			(rotate 0)
 			(scale 1 1)
 		)
 		(descr "SMD pad as test Point, diameter 1.5mm")
 		(tags "test point SMD pad")
 		(property "Reference" "TP4"
-			(at 0 0 0)
+			(at 0 -1 0)
 			(layer "F.Fab")
 			(uuid "0e187f66-42eb-4eb9-b6b8-c6d2b935d85c")
 			(effects
@@ -15650,7 +15650,7 @@
 			)
 		)
 		(property "Value" "TP"
-			(at 0 0 0)
+			(at 0 -1 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "e51119a9-769d-4804-9ddb-f3ce7f5245cc")
@@ -15662,7 +15662,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at -94.675 -29.995 0)
+			(at -94.675 -30.995 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
@@ -15675,7 +15675,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at -94.675 -29.995 0)
+			(at -94.675 -30.995 0)
 			(unlocked yes)
 			(layer "F.Fab")
 			(hide yes)
