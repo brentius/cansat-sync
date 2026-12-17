@@ -369,42 +369,6 @@
 		)
 		(uuid "fa0ad643-15cb-4372-91ad-091ab0e68040")
 	)
-	(no_connect
-		(at 162.56 81.28)
-		(uuid "0bdc5ac2-1630-4a70-a221-63d3a7b68a02")
-	)
-	(no_connect
-		(at 365.76 78.74)
-		(uuid "20c3554a-939a-46eb-83f0-d1cb6ca4297c")
-	)
-	(no_connect
-		(at 177.8 55.88)
-		(uuid "21746d6e-ab3d-4d12-bbba-6af326578ff7")
-	)
-	(no_connect
-		(at 193.04 68.58)
-		(uuid "4d642796-7c20-4310-928d-7cd4325772ca")
-	)
-	(no_connect
-		(at 162.56 73.66)
-		(uuid "824cd3ee-0cae-4a5a-a7ec-82121ae1a59e")
-	)
-	(no_connect
-		(at 162.56 86.36)
-		(uuid "a3310138-341c-4e4e-8a69-41af59afa899")
-	)
-	(no_connect
-		(at 162.56 71.12)
-		(uuid "befa6f3f-a158-4a5f-925b-b706bb87d29a")
-	)
-	(no_connect
-		(at 162.56 78.74)
-		(uuid "d30465c9-316e-4134-b3a1-430dc1393f15")
-	)
-	(no_connect
-		(at 365.76 76.2)
-		(uuid "eae2f80a-fee2-457e-8dc4-43e8ac6ac51a")
-	)
 	(sheet_instances
 		(path "/"
 			(page "1")
