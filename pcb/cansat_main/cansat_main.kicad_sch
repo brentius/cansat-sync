@@ -8931,19 +8931,6 @@
 		)
 	)
 	(rectangle
-		(start 254 302.26)
-		(end 443.23 359.41)
-		(stroke
-			(width 0.2)
-			(type dash)
-			(color 30 132 73 1)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "18707fc1-7072-48f9-9eeb-058f03f58cf2")
-	)
-	(rectangle
 		(start 254 168.91)
 		(end 443.23 297.18)
 		(stroke
@@ -9089,6 +9076,19 @@
 		(uuid "c8439429-e224-4fdd-b5b8-10a8e56f302f")
 	)
 	(rectangle
+		(start 254 302.26)
+		(end 443.23 387.35)
+		(stroke
+			(width 0.2)
+			(type dash)
+			(color 30 132 73 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "d8df9d14-9d36-4f65-bc14-3a8df1b6aa32")
+	)
+	(rectangle
 		(start 13.97 13.97)
 		(end 135.89 163.83)
 		(stroke
@@ -9139,19 +9139,6 @@
 			(justify left)
 		)
 		(uuid "1b889a68-a373-406b-ba31-babdb5dd577d")
-	)
-	(text "11   RF harness and camera trigger"
-		(exclude_from_sim no)
-		(at 450.21 171.31 0)
-		(effects
-			(font
-				(size 2.2 2.2)
-				(bold yes)
-				(color 211 84 0 1)
-			)
-			(justify left)
-		)
-		(uuid "32b132f5-6b1e-41e7-a403-9fea9a422118")
 	)
 	(text "03   Clock and debug"
 		(exclude_from_sim no)
@@ -9256,6 +9243,19 @@
 		)
 		(uuid "9b02a800-dbc6-4fe9-9475-4dad47ed1791")
 	)
+	(text "11   RF FFC and camera trigger"
+		(exclude_from_sim no)
+		(at 450.21 171.31 0)
+		(effects
+			(font
+				(size 2.2 2.2)
+				(bold yes)
+				(color 211 84 0 1)
+			)
+			(justify left)
+		)
+		(uuid "9de5a3e9-7d74-47bc-969f-bcf66271575e")
+	)
 	(text "09   Pi UART   /   230400 baud"
 		(exclude_from_sim no)
 		(at 255.9 171.31 0)
@@ -9280,18 +9280,6 @@
 			(justify left)
 		)
 		(uuid "a563c079-5f35-4034-957a-19d5ca0928ee")
-	)
-	(text "1. J6 pinout provisional. Quiet return joins GND."
-		(exclude_from_sim no)
-		(at 467.36 129.54 0)
-		(effects
-			(font
-				(size 1.5 1.5)
-				(color 51 51 51 1)
-			)
-			(justify left)
-		)
-		(uuid "a5653c5a-8f26-4333-abdd-4f8e9ccc1f6e")
 	)
 	(text "DESIGN NOTES"
 		(exclude_from_sim no)
@@ -9318,18 +9306,6 @@
 			(justify left)
 		)
 		(uuid "b17a25c8-e57a-4fca-8b69-53c3c563431a")
-	)
-	(text "2. J1-J4 and J6 are direct solder wires. No headers."
-		(exclude_from_sim no)
-		(at 467.36 132.08 0)
-		(effects
-			(font
-				(size 1.5 1.5)
-				(color 51 51 51 1)
-			)
-			(justify left)
-		)
-		(uuid "b6695dda-c5f3-4581-940f-05a87dfb715b")
 	)
 	(text "4. Keep MS5611 port clear of flux and coating."
 		(exclude_from_sim no)
@@ -9380,6 +9356,30 @@
 			(justify left)
 		)
 		(uuid "d6c06652-9ad0-421b-a957-ad8d88dedb4f")
+	)
+	(text "1. J4/J6: 0.5 mm FFC, same-side contacts (Type A). J6 pinout provisional."
+		(exclude_from_sim no)
+		(at 467.36 129.54 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 51 51 51 1)
+			)
+			(justify left)
+		)
+		(uuid "e36d1d92-3d6e-488b-847c-5cfde9817f9b")
+	)
+	(text "2. Far end is mirrored: J4 pin n = RF 21-n, J6 pin n = POWER 25-n."
+		(exclude_from_sim no)
+		(at 467.36 132.08 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+				(color 51 51 51 1)
+			)
+			(justify left)
+		)
+		(uuid "ee368509-e552-4c35-9f24-8fc6c6eea6b6")
 	)
 	(text "NET COLOURS"
 		(exclude_from_sim no)
