@@ -353,7 +353,7 @@
         "name": "Radio control",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
-        "schematic_color": "rgb(30, 132, 73)",
+        "schematic_color": "rgb(108, 52, 131)",
         "tuning_profile": ""
       },
       {
