@@ -8353,9 +8353,8 @@
 		)
 	)
 	(symbol
-		(lib_name "Device:D_TVS_Small")
 		(lib_id "Device:D_TVS_Small")
-		(at 88.9 53.34 270)
+		(at 93.98 53.34 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -8365,7 +8364,7 @@
 		(dnp no)
 		(uuid "33b83894-5c81-4b21-b7ff-8d7c7dc35833")
 		(property "Reference" "D2"
-			(at 88.9 50.8 0)
+			(at 93.98 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8375,7 +8374,7 @@
 			)
 		)
 		(property "Value" "SMF10CA"
-			(at 88.9 55.88 0)
+			(at 93.98 55.88 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8385,13 +8384,18 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SOD-123F"
-			(at 88.9 53.34 0)
+			(at 93.98 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "Datasheet" ""
-			(at 88.9 53.34 0)
+			(at 93.98 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8402,7 +8406,7 @@
 			)
 		)
 		(property "Description" "Bidirectional transient-voltage-suppression diode, small symbol"
-			(at 88.9 53.34 0)
+			(at 93.98 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8413,22 +8417,37 @@
 			)
 		)
 		(property "MPN" "SMF10CA"
-			(at 88.9 53.34 0)
+			(at 93.98 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "LCSC" "C19077505"
-			(at 88.9 53.34 0)
+			(at 93.98 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(property "Manufacturer" "hongjiacheng"
-			(at 88.9 53.34 0)
+			(at 93.98 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(pin "1"
 			(uuid "5bf526d6-f64b-40a0-b379-2e6575d59cd7")
@@ -14510,6 +14529,11 @@
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
 		(pin "1"
 			(uuid "848433f1-4f5e-4b02-9e85-217bd6b1c1d7")
