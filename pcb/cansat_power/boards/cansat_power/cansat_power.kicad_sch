@@ -8364,23 +8364,25 @@
 		(dnp no)
 		(uuid "33b83894-5c81-4b21-b7ff-8d7c7dc35833")
 		(property "Reference" "D2"
-			(at 93.98 50.8 0)
+			(at 95.696 52.24 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "SMF10CA"
-			(at 93.98 55.88 0)
+			(at 95.696 54.44 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SOD-123F"
